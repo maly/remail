@@ -31,7 +31,6 @@ export interface EditionHandlers {
     pending: ReadonlySet<string>;
     onDone(editionId: number, item: ViewItem): void;
     onUndo(editionId: number, item: ViewItem): void;
-    recent?: ReadonlySet<string>;           // handled in this session: a one-line marker stays in place with "Vrátit"
   };
 }
 
@@ -70,30 +69,15 @@ function EditionItem({ item, editionId, anchor, onSource, onItemFeedback, given,
 
 function Section({ sectionKey, title, items, editionId, isDone, ...h }:
   { sectionKey: string; title: string; items: ViewItem[]; editionId: number; isDone(it: ViewItem): boolean } & EditionHandlers) {
-  // A handled item leaves its section (only after every source was archived) and is listed in "Vyřízeno (N)".
-  // An item handled in this session leaves a one-line marker in its place, so the reader keeps their place and can revert.
-  const recent = h.done?.recent;
-  const shown = items.filter((it) => !isDone(it) || recent?.has(it.id));
+  // A handled item leaves its section (only after every source was archived) and is listed only in "Vyřízeno (N)".
+  const shown = items.filter((it) => !isDone(it));
   return (
     <section className="sec" data-section={sectionKey} aria-label={title}>
       <h2>{title}</h2>
       {shown.length === 0 ? <div className="empty-sec">{items.length === 0 ? 'Nic.' : 'Vše vyřízeno.'}</div> : shown.map((it) => (
-        isDone(it) && h.done
-          ? <DoneMarker key={it.id} item={it} pending={h.done.pending.has(it.id)} onUndo={() => h.done?.onUndo(editionId, it)} />
-          : <EditionItem key={it.id} item={it} editionId={editionId} anchor {...h} />
+        <EditionItem key={it.id} item={it} editionId={editionId} anchor {...h} />
       ))}
     </section>
-  );
-}
-
-// The place of an item handled in this session: its title and "Vrátit" (focus moves here after the click).
-function DoneMarker({ item, pending, onUndo }: { item: ViewItem; pending: boolean; onUndo(): void }) {
-  return (
-    <div className="done-marker" role="status" data-done-marker={item.id}>
-      <span><strong>Vyřízeno:</strong> {segsToPlain(item.title)} · e-maily archivované v Gmailu</span>
-      {/* Not disabled while the request runs: focus moves here right after the click; runDone ignores repeats. */}
-      <button type="button" className="link-btn" aria-busy={pending} onClick={onUndo}>Vrátit</button>
-    </div>
   );
 }
 
@@ -115,7 +99,7 @@ function DoneSection({ items, editionId, ...h }: { items: ViewItem[]; editionId:
           const expanded = open.has(it.id);
           return (
             <li key={it.id}>
-              <button type="button" className="done-title" aria-expanded={expanded} onClick={() => toggle(it.id)}>
+              <button type="button" className="done-title" data-done-title={it.id} aria-expanded={expanded} onClick={() => toggle(it.id)}>
                 {segsToPlain(it.title)}
               </button>
               {expanded && <EditionItem item={it} editionId={editionId} anchor={false} {...h} />}

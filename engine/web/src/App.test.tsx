@@ -572,40 +572,32 @@ describe('App', () => {
     const itemEl = (itemId: string) => document.querySelector(`[data-item="${itemId}"]`) as HTMLElement | null;
     const doneBtn = (itemId: string) => within(itemEl(itemId)!).getByRole('button', { name: 'Vyřízeno' });
 
-    it('a handled item leaves the edition; its in-place confirmation (no toast) offers "Vrátit", which brings it back', async () => {
-      const f = await setup();
-      fireEvent.click(doneBtn('stalo_se.0'));
-      await waitFor(() => expect(itemEl('stalo_se.0')).toBeNull());
-      expect(f.api.markDone).toHaveBeenCalledWith(4, 'stalo_se.0');
-      expect(document.querySelector('.toast')).toBeNull();
-      const confirmation = document.querySelector('[data-done-marker="stalo_se.0"]') as HTMLElement;
-      expect(confirmation.getAttribute('role')).toBe('status');
-      expect(confirmation.textContent).toMatch(/Vyřízeno.*archivované v Gmailu/);
-      fireEvent.click(within(confirmation).getByRole('button', { name: 'Vrátit' }));
-      await waitFor(() => expect(itemEl('stalo_se.0')).not.toBeNull());
-      expect(f.api.undoDone).toHaveBeenCalledWith(4, 'stalo_se.0');
-      expect(f.api.save).not.toHaveBeenCalled();               // handling is neither saving nor feedback
-      expect(f.api.feedback).not.toHaveBeenCalled();
-    });
-
+    const doneSection = () => document.querySelector('[data-section="vyrizeno"]') as HTMLElement | null;
     const marker = (itemId: string) => document.querySelector(`[data-done-marker="${itemId}"]`) as HTMLElement | null;
 
-    it('a handled item leaves a one-line marker in its place; focus moves to its "Vrátit", which brings the item back', async () => {
+    it('a handled item is only in "Vyřízeno (N)", nowhere in its section; focus follows it there, undo brings it back', async () => {
       const f = await setup();
+      const sectionOf = itemEl('stalo_se.0')!.closest('section')!;
       const btn = doneBtn('stalo_se.0');
       btn.focus();
       fireEvent.click(btn);
-      const m = await waitFor(() => { const el = marker('stalo_se.0'); expect(el).not.toBeNull(); return el!; });
-      expect(m.textContent).toMatch(/Vyřízeno:/);
-      const undo = within(m).getByRole('button', { name: 'Vrátit' });
-      await waitFor(() => expect(document.activeElement).toBe(undo));
-      fireEvent.click(undo);
-      await waitFor(() => expect(itemEl('stalo_se.0')).not.toBeNull());
-      expect(f.api.undoDone).toHaveBeenCalledWith(4, 'stalo_se.0');
-      expect(marker('stalo_se.0')).toBeNull();
+      await waitFor(() => expect(itemEl('stalo_se.0')).toBeNull());
+      expect(f.api.markDone).toHaveBeenCalledWith(4, 'stalo_se.0');
+      expect(document.querySelector('.toast')).toBeNull();
+      expect(document.querySelector('[data-done-marker]')).toBeNull();             // no in-place marker in the section
+      expect(sectionOf.querySelector('[data-item="stalo_se.0"]')).toBeNull();
+      const sec = doneSection()!;
+      const title = within(sec).getByRole('button', { expanded: false });
+      await waitFor(() => expect(document.activeElement).toBe(title));
+      fireEvent.click(title);
+      const it0 = await waitFor(() => within(sec).getByText((_, el) => el?.getAttribute('data-item') === 'stalo_se.0'));
+      fireEvent.click(within(it0).getByRole('button', { name: 'Vrátit' }));
+      await waitFor(() => expect(f.api.undoDone).toHaveBeenCalledWith(4, 'stalo_se.0'));
+      await waitFor(() => expect(doneSection()).toBeNull());
+      expect(itemEl('stalo_se.0')!.closest('section')).toBe(sectionOf);
+      expect(f.api.save).not.toHaveBeenCalled();               // handling is neither saving nor feedback
+      expect(f.api.feedback).not.toHaveBeenCalled();
     });
-
-    const doneSection = () => document.querySelector('[data-section="vyrizeno"]') as HTMLElement | null;
 
     it('"Vyřízeno (N)" at the end lists only titles; a title expands the original item with "Vrátit"; survives a reload', async () => {
       dones.set('4/stalo_se.0', { editionId: 4, itemId: 'stalo_se.0', status: 'done', createdAt: NOW, updatedAt: NOW, sources: [] });

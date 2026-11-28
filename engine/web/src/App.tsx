@@ -72,14 +72,12 @@ export function App({ api: apiProp, eventSource = browserEventSource }: { api?: 
   const [removeTarget, setRemoveTarget] = useState<RemoveTarget | null>(null);
   const researchRef = useRef(research);
   researchRef.current = research;
-  // Vyřízeno (V0.2): active operations of the shown edition by item id and items with a request in flight. The confirmation
-  // with "Vrátit" is the in-place marker (no separate toast); handled items are listed in "Vyřízeno (N)" of the edition.
+  // Vyřízeno (V0.2): active operations of the shown edition by item id and items with a request in flight. Handled items
+  // are listed only in "Vyřízeno (N)" at the end of the edition (no toast, no in-place marker).
   const [done, setDone] = useState<ReadonlyMap<string, DoneStateDto>>(new Map());
   const [donePending, setDonePending] = useState<ReadonlySet<string>>(new Set());
-  // Items handled in this session of the shown edition: they keep a one-line "Vyřízeno · Vrátit" marker in place.
-  const [recentDone, setRecentDone] = useState<ReadonlySet<string>>(new Set());
   // Where focus goes once a mark / undo has rendered (only when the reader was working in that item).
-  const [focusAfter, setFocusAfter] = useState<{ itemId: string; to: 'marker' | 'item' | 'problem' } | null>(null);
+  const [focusAfter, setFocusAfter] = useState<{ itemId: string; to: 'handled' | 'item' | 'problem' } | null>(null);
   // Nastavení (V0.2 "Kalibrace redakce"): the page and a version bumped by SSE `policy_changed` / resync (re-read when open).
   const [page, setPage] = useState<Page>(hashPage);
   const [policyVersion, setPolicyVersion] = useState(0);
@@ -159,7 +157,6 @@ export function App({ api: apiProp, eventSource = browserEventSource }: { api?: 
     setSources(null);
     setGiven(new Set());
     setDone(new Map());
-    setRecentDone(new Set());
     void loadDone(currentId);
     api.edition(currentId).then((v) => { if (live) { setView(v); setNotice((n) => (n?.startsWith('Vydání už') ? n : null)); } }, (e: unknown) => {
       if (!live) return;
@@ -220,16 +217,16 @@ export function App({ api: apiProp, eventSource = browserEventSource }: { api?: 
     },
   }), [eventSource, resync, loadStatus, loadEditions, loadAuth, loadSaved, loadResearch, loadDone]);
 
-  // After the render that moved the item: focus its marker ("Vrátit") or, after undo, its "Vyřízeno" again.
+  // After the render that moved the item: focus its title in "Vyřízeno (N)" or, after undo, its "Vyřízeno" again.
   useEffect(() => {
     if (!focusAfter || donePending.has(focusAfter.itemId)) return;
     const { itemId, to } = focusAfter;
-    const target = to === 'marker'
-      ? [...document.querySelectorAll<HTMLElement>('[data-done-marker]')].find((el) => el.dataset.doneMarker === itemId)?.querySelector('button')
+    const target = to === 'handled'
+      ? [...document.querySelectorAll<HTMLElement>('[data-done-title]')].find((el) => el.dataset.doneTitle === itemId)
       : document.getElementById(`item-${itemId}`)?.querySelector<HTMLElement>(to === 'problem' ? '.done-actions button' : '.done-btn');
     target?.focus({ preventScroll: true });
     setFocusAfter(null);
-  }, [focusAfter, donePending, done, recentDone]);
+  }, [focusAfter, donePending, done]);
 
   useEffect(() => {
     if (!saveError) return;
@@ -311,9 +308,9 @@ export function App({ api: apiProp, eventSource = browserEventSource }: { api?: 
   const runDone = async (editionId: number, itemId: string, action: 'mark' | 'undo') => {
     if (donePending.has(itemId)) return;
     setDonePending((s) => new Set(s).add(itemId));
-    // Was the reader working inside this item (or its marker)? Then focus follows the item to its marker / back to it.
-    const holder = document.activeElement?.closest<HTMLElement>('[data-item], [data-done-marker]');
-    const focusInside = !!holder && (holder.dataset.item ?? holder.dataset.doneMarker) === itemId;
+    // Was the reader working inside this item? Then focus follows it to "Vyřízeno (N)" / back to its section.
+    const holder = document.activeElement?.closest<HTMLElement>('[data-item]');
+    const focusInside = !!holder && holder.dataset.item === itemId;
     try {
       const dto = action === 'mark' ? await api.markDone(editionId, itemId) : await api.undoDone(editionId, itemId);
       if (currentRef.current === editionId) {
@@ -322,8 +319,7 @@ export function App({ api: apiProp, eventSource = browserEventSource }: { api?: 
           if (dto.status === 'undone') n.delete(itemId); else n.set(itemId, dto);
           return n;
         });
-        if (action === 'mark' && dto.status === 'done') setRecentDone((s) => new Set(s).add(itemId));
-        if (focusInside) setFocusAfter({ itemId, to: dto.status === 'done' ? 'marker' : dto.status === 'undone' ? 'item' : 'problem' });
+        if (focusInside) setFocusAfter({ itemId, to: dto.status === 'done' ? 'handled' : dto.status === 'undone' ? 'item' : 'problem' });
       }
     } catch (e) {
       const why = (e as Error).message;
@@ -437,7 +433,7 @@ export function App({ api: apiProp, eventSource = browserEventSource }: { api?: 
                 research={research} onResearch={(id, it) => void openResearch(id, it.id)}
                 done={{ states: done, pending: donePending,
                   onDone: (id, it) => void runDone(id, it.id, 'mark'),
-                  onUndo: (id, it) => void runDone(id, it.id, 'undo'), recent: recentDone }} />
+                  onUndo: (id, it) => void runDone(id, it.id, 'undo') }} />
             ) : editions && editions.length === 0 ? <EmptyState status={status} /> : null}
           </TabsContent>
           {viewShown && (

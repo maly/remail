@@ -385,10 +385,6 @@
   .done-title::before { content: "\25B8"; display: inline-block; width: 1.3em; font-size: 1.15em; line-height: 1; color: var(--muted); }
   .done-title[aria-expanded="true"]::before { content: "\25BE"; }
   .done-list .item { border-bottom: 0; padding-top: 4px; }
-  .done-marker { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line);
-    font-size: 13px; color: var(--muted); }
-  .done-marker strong { font-weight: 600; color: var(--ink); }
-  .done-marker .link-btn { font-size: 13px; }
 }
 
 /* V0.2 "Kalibrace redakce": the settings view (Nastavení → Redakční politika). Same palette; diff marks are tints of the
