@@ -1,0 +1,33 @@
+# ReMail Engine 0.1 – Docker Compose (architecture §3, §12, §15.5).
+#   cp .env.engine.example .env.engine    # fill in OAuth client and API keys
+#   docker compose up -d --build           # UI: http://localhost:3100
+# The port is published on 127.0.0.1 only; inside the container the engine binds 0.0.0.0 (allowed only with
+# ENGINE_DOCKER=1) and still rejects any Host header that is not localhost/127.0.0.1/[::1]:3100.
+# State (SQLite, tokens.json, artifacts) lives in ./engine-data on the host, never in the container layer.
+services:
+  engine:
+    build:
+      context: .
+      dockerfile: engine/Dockerfile
+    image: remail-engine:0.1
+    env_file: .env.engine
+    environment:
+      ENGINE_DOCKER: "1"
+      ENGINE_HOST: 0.0.0.0
+      ENGINE_PORT: "3100"
+      ENGINE_DATA_DIR: /data
+      GOOGLE_REDIRECT_URI: http://localhost:3100/auth/google/callback
+    ports:
+      - "127.0.0.1:3100:3100"
+    volumes:
+      - ./engine-data:/data
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 20s
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

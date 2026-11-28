@@ -1,0 +1,8 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["cuts"],
+  "properties": {
+    "cuts": { "type": "array", "items": { "type": "integer" } }
+  }
+}

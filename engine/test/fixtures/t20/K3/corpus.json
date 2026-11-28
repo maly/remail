@@ -1,0 +1,35 @@
+{
+  "corpus": "K3",
+  "ok": true,
+  "errors": [],
+  "identity": "(account, Gmail message id)",
+  "retrospective": true,
+  "synthetic": "Syntetický korpus pro testy enginu, bez osobní pošty.",
+  "boundary": {
+    "from": "2026-11-16T06:00:00.000Z",
+    "cutoff": "2026-11-17T06:00:00.000Z"
+  },
+  "messages": [
+    {
+      "ref": "#1",
+      "account": "a@example.test",
+      "id": "t3a",
+      "internalDate": 1794812400000,
+      "receivedAt": "2026-11-16T07:00:00.000Z"
+    },
+    {
+      "ref": "#2",
+      "account": "b@example.test",
+      "id": "t3b",
+      "internalDate": 1794830400000,
+      "receivedAt": "2026-11-16T12:00:00.000Z"
+    },
+    {
+      "ref": "#3",
+      "account": "a@example.test",
+      "id": "t3c",
+      "internalDate": 1794891600000,
+      "receivedAt": "2026-11-17T05:00:00.000Z"
+    }
+  ]
+}

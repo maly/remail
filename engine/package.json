@@ -1,0 +1,26 @@
+{
+  "name": "remail-engine",
+  "version": "0.1.0",
+  "description": "ReMail Engine 0.1 – personal editor of incoming mail",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "cli": "node src/cli.ts",
+    "test": "node --import ./test/frozenExample.ts --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "smoke": "node src/cli.ts smoke --confirm"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.4",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "ajv": "^8.20.0",
+    "htmlparser2": "^10.1.0"
+  }
+}

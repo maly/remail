@@ -1,0 +1,18 @@
+Ahoj, tady je týdenní přehled 👋🏽 z https://news.example.com/web?id=1
+
+## Novinka první
+Žluťoučký kůň úpěl ďábelské ódy 🐴. Více na https://news.example.com/a [1]
+
+## Novinka druhá
+Nástroj 𝒳𝒴 pro agenty: https://tool.example.org/start
+* bod jedna
+* bod dva
+
+(SPONSOR) Externí nabídka firmy Acme [2]
+
+Odhlásit odběr: https://news.example.com/unsubscribe?u=42
+
+Links:
+------
+[1] https://news.example.com/footnote-one
+[2] https://acme.example.net/offer

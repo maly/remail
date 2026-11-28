@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReMail Test 1 a 2</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>ReMail — Test 1: Gmail cache a maskování URL, Test 2: Jev L0</h1>
+  <p id="config-warning" class="warn" hidden></p>
+
+  <section>
+    <h2>1. Účty</h2>
+    <table id="accounts"><thead><tr><th>Účet</th><th>Stav autorizace</th><th></th></tr></thead><tbody></tbody></table>
+    <p>
+      <a class="button" href="/auth/google">Připojit Gmail účet</a>
+      <button id="check-accounts">Ověřit stav účtů</button>
+    </p>
+  </section>
+
+  <section>
+    <h2>2. Cache zpráv</h2>
+    <p>
+      <button id="scan-cache">Zjistit počet zpráv</button>
+      <button id="scan-cache-48h">Zjistit počet zpráv za posledních 48 hodin</button>
+      <button id="download-cache">Stáhnout do cache</button>
+    </p>
+    <div id="scan-info"></div>
+    <p id="cache-info"></p>
+  </section>
+
+  <section>
+    <h2>3. Běh maskování</h2>
+    <p><button id="start-run">Spustit běh nad cache</button></p>
+    <p id="job"></p>
+    <div id="stats"></div>
+  </section>
+
+  <section>
+    <h2>4. Zprávy</h2>
+    <p>
+      <label>Filtr: <select id="filter">
+        <option value="">vše</option>
+        <option value="changed">změněno</option>
+        <option value="unchanged">nezměněno</option>
+        <option value="error">chyba</option>
+      </select></label>
+      <label>Hledat: <input id="search" type="search" placeholder="např. login"></label>
+      <button id="prev">&larr;</button> <span id="page"></span> <button id="next">&rarr;</button>
+      <button id="jev-batch">Vyhodnotit zobrazené</button>
+      <span class="legend">Confidence:
+        <span class="conf-low">pod 60 %</span> <span class="conf-mid">60–80 %</span>
+        <span class="conf-high">80–95 %</span> <span class="conf-vhigh">95 % a víc</span></span>
+    </p>
+    <table id="messages"><thead><tr><th>#</th><th>Účet</th><th>internalDate</th><th>Od</th><th>Předmět</th><th>Stav</th><th>URL</th><th>Chyba</th><th>Typ</th><th>Reakce</th><th>Naléhavost</th><th>Změna stavu</th><th>Více témat</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section id="detail" hidden>
+    <h2>5. Detail zprávy</h2>
+    <p id="detail-meta"></p>
+    <div class="cols">
+      <div><h3>Originál</h3><pre id="orig"></pre></div>
+      <div><h3>Po maskování</h3><pre id="masked"></pre></div>
+    </div>
+    <h3>Rozdíly</h3>
+    <pre id="diff"></pre>
+    <h3>Jev L0</h3>
+    <p><button id="jev-run">Vyhodnotit Jevem</button> <span id="jev-status"></span></p>
+    <p id="jev-error" class="bad" hidden></p>
+    <table id="jev" hidden><thead><tr><th>Dimenze</th><th>Hodnota</th><th>Confidence</th><th>Pravděpodobnosti všech možností</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>

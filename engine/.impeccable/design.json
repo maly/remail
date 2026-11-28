@@ -1,0 +1,380 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T12:00:00+01:00",
+  "title": "Design System: ReMail",
+  "extensions": {
+    "colorMeta": {
+      "editorial-green": {
+        "role": "primary",
+        "displayName": "Redakční zeleň",
+        "canonical": "#285946",
+        "cssVar": "--accent",
+        "dark": "#84c2a3",
+        "tonalRamp": [
+          "#0e2219",
+          "#173829",
+          "#1d4435",
+          "#285946",
+          "#3f7a62",
+          "#6a9f88",
+          "#a6c8b8",
+          "#e3efe8"
+        ]
+      },
+      "editorial-green-deep": {
+        "role": "primary",
+        "displayName": "Hluboká redakční zeleň",
+        "canonical": "#1d4435",
+        "cssVar": "--accent-hover",
+        "dark": "#a3d6bc",
+        "tonalRamp": [
+          "#0b1c15",
+          "#123024",
+          "#1d4435",
+          "#285946",
+          "#3f7a62",
+          "#6a9f88",
+          "#a6c8b8",
+          "#e3efe8"
+        ]
+      },
+      "sage-wash": {
+        "role": "primary",
+        "displayName": "Šalvějový nádech",
+        "canonical": "#eaf0e9",
+        "cssVar": "--soft",
+        "dark": "#22332b",
+        "tonalRamp": [
+          "#1f2a24",
+          "#33443b",
+          "#4f6257",
+          "#728679",
+          "#98aa9d",
+          "#bfcdc2",
+          "#dbe4db",
+          "#eaf0e9"
+        ]
+      },
+      "rust-alert": {
+        "role": "secondary",
+        "displayName": "Rezavá výstraha",
+        "canonical": "#a14c24",
+        "cssVar": "--warn",
+        "dark": "#e39066",
+        "tonalRamp": [
+          "#2e140a",
+          "#4f2311",
+          "#7a3719",
+          "#a14c24",
+          "#c26a3f",
+          "#d98f69",
+          "#ecbda3",
+          "#f8e7dd"
+        ]
+      },
+      "press-ink": {
+        "role": "neutral",
+        "displayName": "Tiskařská čerň",
+        "canonical": "#202422",
+        "cssVar": "--ink",
+        "dark": "#e3e7e1",
+        "tonalRamp": [
+          "#101211",
+          "#202422",
+          "#363b38",
+          "#4f5551",
+          "#6a716c",
+          "#8d938f",
+          "#b8bdb9",
+          "#e3e7e1"
+        ]
+      },
+      "detail-graphite": {
+        "role": "neutral",
+        "displayName": "Grafit detailu",
+        "canonical": "#333333",
+        "cssVar": "--detail",
+        "dark": "#c8cec9",
+        "tonalRamp": [
+          "#141414",
+          "#222222",
+          "#333333",
+          "#4a4a4a",
+          "#666666",
+          "#8a8a8a",
+          "#b5b5b5",
+          "#e3e3e3"
+        ]
+      },
+      "margin-grey": {
+        "role": "neutral",
+        "displayName": "Šedá okraje",
+        "canonical": "#6a716c",
+        "cssVar": "--muted",
+        "dark": "#9aa39c",
+        "tonalRamp": [
+          "#202422",
+          "#363b38",
+          "#4f5551",
+          "#6a716c",
+          "#8d938f",
+          "#aeb4b0",
+          "#cfd3d0",
+          "#eceeec"
+        ]
+      },
+      "rule-grey": {
+        "role": "neutral",
+        "displayName": "Šedá linka",
+        "canonical": "#d8dcd5",
+        "cssVar": "--line",
+        "dark": "#343b37",
+        "tonalRamp": [
+          "#2a2d2a",
+          "#4a4f4a",
+          "#6d736c",
+          "#949a92",
+          "#b8bdb5",
+          "#d8dcd5",
+          "#e7eae4",
+          "#f3f5f1"
+        ]
+      },
+      "newsprint": {
+        "role": "neutral",
+        "displayName": "Novinový papír",
+        "canonical": "#f7f8f4",
+        "cssVar": "--paper",
+        "dark": "#151917",
+        "tonalRamp": [
+          "#151917",
+          "#2f332f",
+          "#585c56",
+          "#83877f",
+          "#adb1a9",
+          "#d3d6ce",
+          "#eaece6",
+          "#f7f8f4"
+        ]
+      },
+      "sheet-white": {
+        "role": "neutral",
+        "displayName": "Bílý list",
+        "canonical": "#ffffff",
+        "cssVar": "--white",
+        "dark": "#1d2220",
+        "tonalRamp": [
+          "#1d2220",
+          "#3a3f3c",
+          "#5e625f",
+          "#868987",
+          "#adb0ae",
+          "#d2d4d3",
+          "#ececec",
+          "#ffffff"
+        ]
+      },
+      "highlighter": {
+        "role": "neutral",
+        "displayName": "Zvýrazňovač",
+        "canonical": "#f3e7b4",
+        "cssVar": "--mark",
+        "dark": "#4d4422",
+        "tonalRamp": [
+          "#2a2410",
+          "#4d4422",
+          "#76683a",
+          "#a08f56",
+          "#c7b677",
+          "#e0d097",
+          "#f3e7b4",
+          "#fbf6e1"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Titulek vydání",
+        "purpose": "H1 mastheadu; na mobilu (≤640px) 32px."
+      },
+      "headline": {
+        "displayName": "Rubrika",
+        "purpose": "Název rubriky nad 1px linkou z inkoustu; titulek nastavení."
+      },
+      "title": {
+        "displayName": "Titulek položky",
+        "purpose": "Titulek sdělení, dialogu a panelu inicializace (serif)."
+      },
+      "body": {
+        "displayName": "Text",
+        "purpose": "Text položky (pre-wrap) a výchozí písmo stránky."
+      },
+      "label": {
+        "displayName": "Eyebrow",
+        "purpose": "Verzálky nad titulkem vydání a položky; menší sekce 13px / 1.2px."
+      },
+      "meta": {
+        "displayName": "Metadata",
+        "purpose": "Uzávěrka, řádek zdrojů a akcí, časy, čísla položek (11–13px, šedá okraje)."
+      },
+      "code": {
+        "displayName": "Zdrojový text",
+        "purpose": "Text zdrojové zprávy, profil, prompt, diff; OTP kód 22px."
+      }
+    },
+    "shadows": [
+      {
+        "name": "panel",
+        "value": "-8px 0 30px var(--shadow)",
+        "purpose": "Vyjížděcí panel zdroje a rešerše zprava."
+      },
+      {
+        "name": "dialog",
+        "value": "0 8px 30px var(--shadow)",
+        "purpose": "Modální dialog (zpětná vazba, potvrzení)."
+      },
+      {
+        "name": "toast",
+        "value": "0 4px 18px var(--shadow)",
+        "purpose": "Chyba uložení, Vyřízeno s vrácením."
+      }
+    ],
+    "motion": [
+      {
+        "name": "spin",
+        "value": "rotate 360deg, 1s linear infinite",
+        "purpose": "Spinner probíhající operace (build, rešerše, analýza)."
+      },
+      {
+        "name": "color-transition",
+        "value": "transition-colors (Tailwind výchozí 150ms)",
+        "purpose": "Hover tlačítek shadcn/ui."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "640px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Jediná primární akce stránky („Vydat teď“).",
+      "html": "<button class=\"ds-btn-primary\">Vydat teď</button>",
+      "css": ".ds-btn-primary { background: var(--accent, #285946); color: #fff; padding: 7px 13px; border: 0; border-radius: 5px; font: 650 15px system-ui, sans-serif; white-space: nowrap; cursor: pointer; transition: background .15s; } .ds-btn-primary:hover { background: var(--accent-hover, #1d4435); } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent, #285946); outline-offset: 2px; } .ds-btn-primary:disabled { opacity: .55; cursor: default; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Vedlejší akce vedle primární („Synchronizovat teď“).",
+      "html": "<button class=\"ds-btn-secondary\">Synchronizovat teď</button>",
+      "css": ".ds-btn-secondary { background: var(--white, #fff); color: var(--ink, #202422); border: 1px solid var(--line, #d8dcd5); border-radius: 5px; padding: 6px 12px; font: 400 15px system-ui, sans-serif; cursor: pointer; } .ds-btn-secondary:hover { border-color: var(--accent, #285946); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--accent, #285946); outline-offset: 2px; }"
+    },
+    {
+      "name": "Item Action Row",
+      "kind": "custom",
+      "refersTo": "item-action",
+      "description": "Řádek zdrojů, akcí a zpětné vazby pod položkou vydání.",
+      "html": "<div class=\"ds-row\"><span>Zdroje:</span><button class=\"ds-chip\">#2</button><span class=\"ds-no\">Položka #401</span><button class=\"ds-act ds-act-go\">Zjisti víc</button><button class=\"ds-act\">Vyřízeno</button><span class=\"ds-fb\"><button class=\"ds-act ds-act-ink\">Podhodnoceno</button><button class=\"ds-act ds-act-ink ds-on\">Nadhodnoceno</button></span></div>",
+      "css": ".ds-row { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font: 12px system-ui, sans-serif; color: var(--muted, #6a716c); } .ds-chip, .ds-act { border: 1px solid var(--line, #d8dcd5); border-radius: 3px; padding: 1px 7px; background: var(--white, #fff); font: inherit; cursor: pointer; } .ds-chip { color: var(--accent, #285946); } .ds-act { color: var(--muted, #6a716c); font-weight: 600; } .ds-act-go { color: var(--accent, #285946); } .ds-act-ink { color: var(--ink, #202422); font-weight: 400; } .ds-chip:hover, .ds-act:hover { border-color: var(--accent, #285946); } .ds-on { background: var(--soft, #eaf0e9); border-color: var(--accent, #285946); } .ds-chip:focus-visible, .ds-act:focus-visible { outline: 2px solid var(--accent, #285946); outline-offset: 1px; } .ds-no { font-size: 11px; } .ds-fb { margin-left: auto; display: flex; gap: 6px; }"
+    },
+    {
+      "name": "Edition Item",
+      "kind": "card",
+      "description": "Sdělení vydání: blok mezi linkami, serifový titulek, text, rozbalení.",
+      "html": "<article class=\"ds-item\"><h3>Ve čtvrtek nepoteče voda v Lipové</h3><p>Obec ohlásila opravu vodovodu: 27. 11. od 8 do 14 hodin bez vody.</p><details><summary>Podrobnosti</summary><p>Cisterna bude u hasičárny.</p></details></article>",
+      "css": ".ds-item { padding: 16px 0 14px; border-bottom: 1px solid var(--line, #d8dcd5); color: var(--ink, #202422); font: 15px/1.55 system-ui, sans-serif; } .ds-item h3 { font: 400 21px/1.25 Georgia, serif; margin: 0 0 8px; } .ds-item p { margin: 0 0 10px; } .ds-item summary { cursor: pointer; color: var(--accent, #285946); font-size: 13px; font-weight: 600; } .ds-item details p { margin-top: 8px; color: var(--detail, #333); }"
+    },
+    {
+      "name": "Live Bar",
+      "kind": "custom",
+      "refersTo": "live-bar",
+      "description": "Pruh stavu enginu: nezpracované zprávy, schránky, další vydání.",
+      "html": "<div class=\"ds-live\"><strong>14 nezpracovaných zpráv</strong><span><i class=\"ds-dot\"></i>prace@example.cz · synchronizováno 12:20</span><span class=\"ds-warn\"><i class=\"ds-dot ds-dot-warn\"></i>vypršela autorizace</span></div>",
+      "css": ".ds-live { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 11px 14px; background: var(--soft, #eaf0e9); border-left: 3px solid var(--accent, #285946); font: 13px system-ui, sans-serif; color: var(--ink, #202422); } .ds-live strong { font-weight: 650; } .ds-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent, #285946); margin-right: 5px; vertical-align: 1px; } .ds-dot-warn { background: var(--warn, #a14c24); } .ds-warn { color: var(--warn, #a14c24); }"
+    },
+    {
+      "name": "Notice",
+      "kind": "custom",
+      "description": "Upozornění s levým stavovým pruhem (neúplné vydání).",
+      "html": "<div class=\"ds-notice\"><strong>Neúplné vydání.</strong> Schránku se nepodařilo synchronizovat.</div>",
+      "css": ".ds-notice { padding: 10px 12px; background: var(--white, #fff); border: 1px solid var(--line, #d8dcd5); border-left: 3px solid var(--warn, #a14c24); font: 13px system-ui, sans-serif; color: var(--ink, #202422); }"
+    },
+    {
+      "name": "Tabs",
+      "kind": "nav",
+      "description": "Záložky Vydání / Všechny zprávy / Uloženo na později.",
+      "html": "<nav class=\"ds-tabs\"><button class=\"ds-tab ds-tab-on\">Vydání</button><button class=\"ds-tab\">Všechny zprávy (8)</button><button class=\"ds-tab\">Uloženo na později</button></nav>",
+      "css": ".ds-tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--line, #d8dcd5); font: 15px system-ui, sans-serif; } .ds-tab { padding: 8px 0; color: var(--muted, #6a716c); font-weight: 600; background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer; } .ds-tab-on { color: var(--ink, #202422); border-bottom-color: var(--accent, #285946); } .ds-tab:focus-visible { outline: 2px solid var(--accent, #285946); outline-offset: 2px; }"
+    },
+    {
+      "name": "Auth Card",
+      "kind": "card",
+      "description": "Autentizační zpráva z Jevu, dostupná hned (kód v detailu).",
+      "html": "<button class=\"ds-auth\"><span class=\"ds-auth-s\">Váš ověřovací kód</span><span class=\"ds-auth-m\">Banka Příklad · 28. 11. 12:04</span></button>",
+      "css": ".ds-auth { text-align: left; display: block; min-width: 220px; max-width: 340px; border: 1px solid var(--line, #d8dcd5); border-top: 3px solid var(--accent, #285946); background: var(--white, #fff); padding: 9px 12px; font: 15px system-ui, sans-serif; color: var(--ink, #202422); cursor: pointer; } .ds-auth:hover { border-color: var(--accent, #285946); } .ds-auth-s { display: block; font-weight: 600; } .ds-auth-m { font-size: 12px; color: var(--muted, #6a716c); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Redakční stůl",
+    "overview": "ReMail je pracovní výtisk redaktora položený na stole. Uprostřed leží vydání: masthead, čtyři rubriky pod silnou linkou, serifové titulky a hutný bezpatkový text. Kolem něj jsou nástroje, které z vydání dělají pracovní dokument – zdroje, korekce, rešerše, vysvětlení, kalibrace. Nástroje jsou vidět a jsou na dosah, ale vydání vede: čtenář nejdřív čte, teprve potom zasahuje.\n\nStránka je papírová a plochá. Struktura vzniká linkami a typografií, ne kartami a stíny. Barva nese stav, ne výzdobu: jedna zelená pro odkazy, akce a „v pořádku“, jedna rezavá pro varování a chyby. Hustota je novinová – úzké mezery mezi řádky metadat, velkorysé mezery mezi rubrikami.\n\nSoučasná podoba vychází z referenčního vydání K3/4 a je výchozím bodem, ne zakonzervovanou identitou (viz PRODUCT.md). Redesign je přípustný, pokud zachová paradigma titulní stránky.",
+    "keyCharacteristics": [
+      "Papír (`newsprint`) jako plocha, bílý list (`sheet-white`) jen pro vyvýšené prvky a ovládání.",
+      "Serif pro to, co se čte jako zpráva (titulek vydání, titulky položek, nadpisy dialogů); sans pro vše ostatní.",
+      "Linky jako hlavní stavební prvek: 2px inkoust pod mastheadem, 1px inkoust pod rubrikou, 1px šedá mezi položkami.",
+      "Levý barevný pruh 3px jako univerzální značka stavu (zelená = informace/živé, rezavá = varování, šedá = neutrální).",
+      "Jediný akcent; žádné gradienty, ikonové sady ani ilustrace."
+    ],
+    "rules": [
+      {
+        "name": "The Status-Only Color Rule",
+        "body": "Barva smí nést jen stav nebo interaktivitu. Zelená = odkaz, akce, v pořádku, vybrané; rezavá = problém. Nový prvek, který potřebuje „trochu barvy“ bez významu, ji nedostane.",
+        "section": "colors"
+      },
+      {
+        "name": "The Left Rule",
+        "body": "Stav bloku se ohlašuje levým pruhem 3px (`.live`, `.notice`, `.boot`, `.explain-block`, `.pol-card`, `.done-state`, toast). Nový stavový blok použije tentýž pruh, ne ikonu ani barevné pozadí přes celou plochu.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Schemes Rule",
+        "body": "Každý barevný token má tmavý protějšek (`prefers-color-scheme: dark`); míchané odstíny se tvoří přes `color-mix()` z tokenů, aby fungovaly v obou schématech. Žádná pevná barva mimo tokeny.",
+        "section": "colors"
+      },
+      {
+        "name": "The Serif Means News Rule",
+        "body": "Serif patří jen obsahu, který se čte jako sdělení (titulek vydání, položky, dialogu). Ovládání, metadata a nadpisy rubrik jsou vždy sans.",
+        "section": "typography"
+      },
+      {
+        "name": "The Quiet Tools Rule",
+        "body": "Akce položky jsou tiché a podružné; tato podoba je potvrzená (28. 11. 2026) a nemá se zvětšovat ani zvýrazňovat. Titulek a text položky vždy vedou.",
+        "section": "components"
+      },
+      {
+        "name": "The Reading Column Rule",
+        "body": "Vydání je vždy jeden sloupec; postranní panely a druhé sloupce se otevírají jen jako vrstva (sheet) nad stránkou, nikdy trvale vedle textu.",
+        "section": "layout"
+      }
+    ],
+    "dos": [
+      "**Do** brát barvy jen z tokenů v `index.css` a nové odstíny míchat přes `color-mix()` z nich, aby fungovaly v obou schématech.",
+      "**Do** oddělovat obsah linkami (2px / 1px inkoust, 1px šedá) a stav levým pruhem 3px.",
+      "**Do** psát titulky zpráv serifem Georgia, vše ovládací sans.",
+      "**Do** držet akce položek jako drobné rámečkové štítky 12px v řádku pod textem (The Quiet Tools Rule).",
+      "**Do** dát každému interaktivnímu prvku viditelný `:focus-visible` (2px zelená)."
+    ],
+    "donts": [
+      "**Don't** používat externí fonty, obrázky ani ikonové knihovny – CSP enginu (`default-src 'self'`) je zablokuje.",
+      "**Don't** vkládat inline `<style>` ani komponenty, které ho vkládají (např. overlay Radixu s `react-remove-scroll`).",
+      "**Don't** obalovat položky vydání do karet se stínem; vydání je titulní stránka, ne dashboard.",
+      "**Don't** dávat barvu bez stavového významu (The Status-Only Color Rule).",
+      "**Don't** otevírat druhý trvalý sloupec vedle vydání; doplňky jsou vrstva nad stránkou."
+    ]
+  }
+}

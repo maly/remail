@@ -1,0 +1,14 @@
+node_modules/
+data/
+.env
+.cache/
+spike/
+engine-data/
+.env.engine
+.playwright-mcp
+.devdoc/
+
+experiments/
+# Reader's profile and its provenance are local only (like .env); the repository carries invented *.example copies.
+engine/frozen/profile-V*.md
+engine/frozen/PROVENANCE.json

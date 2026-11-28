@@ -1,0 +1,28 @@
+{
+  "corpus": "K5",
+  "ok": true,
+  "errors": [],
+  "identity": "(account, Gmail message id)",
+  "retrospective": true,
+  "synthetic": "Syntetický korpus pro testy enginu, bez osobní pošty.",
+  "boundary": {
+    "from": "2026-11-18T06:00:00.000Z",
+    "cutoff": "2026-11-19T06:00:00.000Z"
+  },
+  "messages": [
+    {
+      "ref": "#1",
+      "account": "a@example.test",
+      "id": "t5a",
+      "internalDate": 1794992400000,
+      "receivedAt": "2026-11-18T09:00:00.000Z"
+    },
+    {
+      "ref": "#2",
+      "account": "b@example.test",
+      "id": "t5b",
+      "internalDate": 1795067940000,
+      "receivedAt": "2026-11-19T05:59:00.000Z"
+    }
+  ]
+}

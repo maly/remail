@@ -1,0 +1,18 @@
+# Build context of engine/Dockerfile is the repository root. Nothing personal or secret may enter the image.
+**/node_modules
+.git
+.env
+.env.*
+!.env.example
+!.env.engine.example
+data/
+.cache/
+spike/
+engine-data/
+.devdoc/
+.playwright-mcp/
+public/
+test/
+engine/test/
+engine/web/dist/
+**/*.log

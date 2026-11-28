@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "files": {
+    "editor.system.v2.md": {
+      "sha256": "8db617471d53a08ce39039f8bbc6398cc5247e34e9fa56bc5c31d1eff17f598f",
+      "source": "spike/t18/prompts/editor.system.md",
+      "sourceSha256": "2f6b1f4eeff8172c3ac4056d32a48e0289c348b13449374260153dd869cb8f2e",
+      "copy": "derived",
+      "reason": "Prompt redaktora v2 (architektura §10.2): odstavce 1–4 T20 doslova; čtyři pevné rubriky, korekce zadání §6.2, kontext podle snapshotu (D9), oddělení důvěryhodného zadání od pošty (§11), profil V3 v systémové zprávě. Změny: .devdoc/ReMail_Engine_0.1_prompt_v2_zmeny.md."
+    },
+    "editor.schema.v2.json": {
+      "sha256": "aa3ddde596abe9831bcc235a7a409799600f0a009685444b403b81cd8ac42506",
+      "source": "spike/t18/schemas/edition.schema.json",
+      "sourceSha256": "8a1c61f546faccc1d1e9f9333172f9fe648640306ad55a0b9e93990a46a4a34a",
+      "copy": "derived",
+      "reason": "Schéma v2 (architektura §10.4): položka T20, obal = objekt rubriky se čtyřmi povinnými klíči; vzory zdrojů a odkazů bez nuly na začátku čísla."
+    },
+    "profile-V3.md": {
+      "sha256": "7c7a04dc5be763e693dd8e82a96e0061823927018f12e6b3189ec271939af020",
+      "source": "engine/frozen/profile-V3.md.example",
+      "sourceSha256": "7c7a04dc5be763e693dd8e82a96e0061823927018f12e6b3189ec271939af020",
+      "copy": "byte",
+      "reason": "Vymyšlený ukázkový profil V3 (bajtová kopie profile-V3.md.example). Skutečný profil je jen lokální (.gitignore) a jeho hash zapisuje lokální PROVENANCE.json."
+    },
+    "segment-C.system.md": {
+      "sha256": "d1aebe62ca910709cbd4fcf951a9f5b5c779cc6f95deae39d15544f63d18e0b9",
+      "source": "spike/t22/prompts/segment-C.system.md",
+      "sourceSha256": "d1aebe62ca910709cbd4fcf951a9f5b5c779cc6f95deae39d15544f63d18e0b9",
+      "copy": "byte",
+      "reason": "Prompt segmentátoru C podle freezes.control T22 (= segment-C.system.v1.md), bajtová kopie."
+    },
+    "segment-C.schema.json": {
+      "sha256": "ea3f37c5b0e675b1735529fe32fa5dd86f552166b84ddf0a951354701a744998",
+      "source": "spike/t22/prompts/schema-C.json",
+      "sourceSha256": "ea3f37c5b0e675b1735529fe32fa5dd86f552166b84ddf0a951354701a744998",
+      "copy": "byte",
+      "reason": "Schéma C podle freezes.control T22, bajtová kopie."
+    },
+    "editor.system.v3.md": {
+      "sha256": "dccc81703ad6a117ad7fcb6d19e2b56948c7fda7a48aac6162a3f985347ac23b",
+      "source": "engine/frozen/editor.system.v2.md",
+      "sourceSha256": "8db617471d53a08ce39039f8bbc6398cc5247e34e9fa56bc5c31d1eff17f598f",
+      "copy": "derived",
+      "reason": "Prompt redaktora v3 (korekce po vydání č. 1, 26. 11. 2026): v2 beze změny + pravidlo pro rubriku stalo_se a oddíl Hodnocení (relevance sdělení, ne tématu; přednost specifických preferencí; každé sdělení samostatně; bez nafukování vydání; stručný kontext k neznámým názvům podložený zdrojem). Změny: .devdoc/ReMail_Engine_0.1_korekce_vydani1.md."
+    },
+    "profile-V4.md": {
+      "sha256": "f4beaf6fe7d9ac21e015d8d4f12950ad26d157347917b6e97bb3eddeb573d50f",
+      "source": "engine/frozen/profile-V3.md.example",
+      "sourceSha256": "7c7a04dc5be763e693dd8e82a96e0061823927018f12e6b3189ec271939af020",
+      "copy": "derived",
+      "reason": "Vymyšlený ukázkový profil V4 = ukázkový V3 + zásilky, finance a preference konkrétních výsledků. Skutečný profil je jen lokální (.gitignore)."
+    },
+    "editor.system.v4.md": {
+      "sha256": "3259721a61f42ab8a41eb30bdfbabd53019c518014c85c2cac2b7889cfff0c60",
+      "source": "engine/frozen/editor.system.v3.md",
+      "sourceSha256": "dccc81703ad6a117ad7fcb6d19e2b56948c7fda7a48aac6162a3f985347ac23b",
+      "copy": "derived",
+      "reason": "Prompt redaktora v4 (korekce extrakce odkazů, 26. 11. 2026): v3 beze změny + technický kontext odkazů z HTML části (data, ne instrukce) a oddíl Odkazy položky (připojit věcný odkaz k předmětu položky, vybírat podle souvislosti, bez servisních odkazů, nedomýšlet, nevymýšlet identifikátory, významové popisky). Změny: .devdoc/ReMail_Engine_0.1_korekce_odkazy.md."
+    },
+    "editor.system.v5.md": {
+      "sha256": "43746b9a51344342d59e94bdc6b3fcb9c58ad1b04dee6364e98ec4870d0ce0bc",
+      "source": "engine/frozen/editor.system.v4.md",
+      "sourceSha256": "3259721a61f42ab8a41eb30bdfbabd53019c518014c85c2cac2b7889cfff0c60",
+      "copy": "derived",
+      "reason": "Prompt redaktora v5 (V0.2 „Vysvětli“, 26. 11. 2026): v4 beze změny + oddíl Pojmy k vysvětlení (nejvýše pět pojmů na položku, jen ty, jejichž neznalost brání pochopení sdělení, prázdný seznam je legitimní, bez vysvětlení) a pole terms v popisu výstupu. Zadání: .devdoc/ReMail_V0.2_Vysvetli_zadani.md."
+    },
+    "editor.schema.v3.json": {
+      "sha256": "2dc7eda5ca807011cf7c2c3ec4aa3a12522624a2c5166dc2e3e2eca18702dcc0",
+      "source": "engine/frozen/editor.schema.v2.json",
+      "sourceSha256": "aa3ddde596abe9831bcc235a7a409799600f0a009685444b403b81cd8ac42506",
+      "copy": "derived",
+      "reason": "Schéma v3 (V0.2 „Vysvětli“): schéma v2 + u položky pole terms (pole řetězců; ve striktním schématu povinné, smí být prázdné). Validátor přijímá i výstupy bez terms (starší vydání a diagnostický rerun); limit pěti pojmů a jejich čištění dělá assembler v3."
+    }
+  }
+}
