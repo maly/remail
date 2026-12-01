@@ -3,7 +3,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
 import type {
-  BootstrapDto, BuildPhase, DoneStateDto, EditionView, ExplanationDto, FeedbackInput, ResearchDto, SavedItemDto, ServerEvent, StatusDto,
+  BootstrapDto, BuildPhase, DoneMessageDto, DoneStateDto, EditionView, ExplanationDto, FeedbackInput, ResearchDto, SavedItemDto, ServerEvent, StatusDto,
 } from '../../../src/types.ts';
 import * as fx from './fixtures.ts';
 import { createPolicyMock, MockPolicyError } from './policy.ts';
@@ -17,6 +17,7 @@ const PHASES: BuildPhase[] = ['sync', 'snapshot', 'preprocess', 'freeze', 'edito
 export function createMockEngine(opts: { bootstrap?: BootstrapDto['status'] } = {}) {
   const now = () => Date.now();
   const t0 = now();
+  const doneMsgs = new Map<string, DoneMessageDto>();
   const views = new Map<number, EditionView>();
   const add = (v: EditionView) => views.set(v.buildId, v);
   add(fx.buildView(1, t0 - 80 * H, 'ranní', 'scheduled', 'full')); // expired → 410
@@ -303,6 +304,22 @@ export function createMockEngine(opts: { bootstrap?: BootstrapDto['status'] } = 
         }
       }
       if (m === 'GET' && p === '/api/auth-messages') return send(res, 200, fx.authMessages(t0));
+      // V0.2 'Příchozí pošta': stateful handled messages of the mock session.
+      if (m === 'GET' && p === '/api/incoming') {
+        const items = fx.incoming(t0).filter((x) => !doneMsgs.has(`${x.account}/${x.gmailId}`));
+        return send(res, 200, { total: items.length, items });
+      }
+      if (m === 'GET' && p === '/api/done-messages') return send(res, 200, [...doneMsgs.values()]);
+      const dmsg = /^\/api\/done-message\/([^/]+)\/([^/]+)$/.exec(p);
+      if (dmsg && (m === 'POST' || m === 'DELETE')) {
+        const account = decodeURIComponent(dmsg[1]); const gmailId = decodeURIComponent(dmsg[2]);
+        const msg = fx.incoming(t0).find((x) => x.account === account && x.gmailId === gmailId);
+        if (!msg) return err(res, 404, 'Not found', 'not_found');
+        const state = { account, gmailId, status: m === 'POST' ? 'done' as const : 'undone' as const, createdAt: now(), updatedAt: now(),
+          archive: 'removed' as const, restore: m === 'POST' ? null : 'restored' as const, error: null, errorCode: null };
+        if (m === 'POST') doneMsgs.set(`${account}/${gmailId}`, { ...msg, ...state }); else doneMsgs.delete(`${account}/${gmailId}`);
+        return send(res, 200, state);
+      }
       const am = /^\/api\/auth-messages\/([^/]+)\/([^/]+)$/.exec(p);
       if (m === 'GET' && am) {
         const msg = fx.authMessages(t0).find((x) => x.account === decodeURIComponent(am[1]) && x.gmailId === decodeURIComponent(am[2]));

@@ -1,6 +1,6 @@
 // REST + SSE client of the engine API (architecture doc §12). Types come from the engine as `import type` only.
 import type {
-  AuthDetailDto, AuthMessageDto, BootstrapDto, DoneStateDto, EditionListItem, EditionView, ErrorCode, ExplanationDto, ExplanationKind, FeedbackInput,
+  AuthDetailDto, AuthMessageDto, BootstrapDto, DoneMessageDto, DoneMessageState, DoneStateDto, IncomingDto, EditionListItem, EditionView, ErrorCode, ExplanationDto, ExplanationKind, FeedbackInput,
   ApplyResultDto, CalibrationFeedbackDto, CalibrationProposalDto, LinkResolveDto, PolicyOverviewDto, PolicyVersionDto,
   PolicyVersionTextDto, ResearchDto, ResearchStateDto,
   SavedItemDto, ServerEvent,
@@ -57,6 +57,11 @@ export interface Api {
   doneList(editionId: number): Promise<DoneStateDto[]>;
   markDone(editionId: number, itemId: string): Promise<DoneStateDto>;
   undoDone(editionId: number, itemId: string): Promise<DoneStateDto>;
+  // V0.2 "Příchozí pošta": messages in no edition yet; handling one message (INBOX off / back on, explicit click only).
+  incoming(): Promise<IncomingDto>;
+  doneMessages(): Promise<DoneMessageDto[]>;
+  markMessage(account: string, gmailId: string): Promise<DoneMessageState>;
+  undoMessage(account: string, gmailId: string): Promise<DoneMessageState>;
   // V0.2 "Kalibrace redakce": reading never calls a model; every mutation is an explicit click of the reader.
   policy(): Promise<PolicyOverviewDto>;
   policyVersion(id: number): Promise<PolicyVersionTextDto>;
@@ -130,6 +135,10 @@ export function createApi(fetchFn: typeof fetch = (...a) => fetch(...a)): Api {
     doneList: (id) => get(`/api/editions/${id}/done`),
     markDone: (id, itemId) => post(`/api/done/${id}/${enc(itemId)}`, {}),
     undoDone: (id, itemId) => request('DELETE', `/api/done/${id}/${enc(itemId)}`, {}, fetchFn),
+    incoming: () => get('/api/incoming'),
+    doneMessages: () => get('/api/done-messages'),
+    markMessage: (account, gmailId) => post(`/api/done-message/${enc(account)}/${enc(gmailId)}`, {}),
+    undoMessage: (account, gmailId) => request('DELETE', `/api/done-message/${enc(account)}/${enc(gmailId)}`, {}, fetchFn),
     policy: () => get('/api/policy'),
     policyVersion: (id) => get(`/api/policy/versions/${id}`),
     revertVersion: (id) => post(`/api/policy/versions/${id}/revert`, {}),

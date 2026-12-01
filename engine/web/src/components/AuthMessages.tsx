@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
-import type { AuthDetailDto, AuthMessageDto } from '../../../src/types.ts';
+import type { AuthDetailDto, AuthMessageDto, DoneMessageDto } from '../../../src/types.ts';
 import type { Api } from '@/api';
-import { formatShort, plural } from '@/lib/format';
+import { formatShort } from '@/lib/format';
 import { LINK_REL, safeGmailHref, safeHref } from '@/lib/safe';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog';
 import { Button } from './ui/button';
+import { DoneMessages, MessageDoneButton, msgKey, type MessageDoneActions } from './DoneMessages';
 
-// A code or link is usually useful for minutes: fresh messages are cards, older ones (up to 24 h) fold into one line.
+// A code or link is usually useful for minutes: cards older than this are muted (they stay visible, up to 24 h).
 const FRESH_MS = 15 * 60_000;
 
-function useMinuteTick(): number {
+export function useMinuteTick(): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const h = setInterval(() => setNow(Date.now()), 30_000);
@@ -18,7 +19,7 @@ function useMinuteTick(): number {
   return now;
 }
 
-const ageText = (ms: number): string => {
+export const ageText = (ms: number): string => {
   const min = Math.max(0, Math.round(ms / 60_000));
   if (min < 1) return 'právě teď';
   if (min < 60) return `před ${min} min`;
@@ -26,31 +27,34 @@ const ageText = (ms: number): string => {
   return `před ${h} h`;
 };
 
-/** New authentication messages (Jev: Autentizace, last 24 h). The list carries no codes. */
-export function AuthMessages({ items, api, clockSkew = 0 }: { items: AuthMessageDto[]; api: Api; clockSkew?: number }) {
+/** Authentication messages (Jev: Autentizace, last 24 h), all visible – the panel never folds (V0.2 "Příchozí pošta").
+ *  Each card opens the code dialog and can be handled on its own; handled ones are listed under "Vyřízeno (N)". */
+export function AuthMessages({ items, api, clockSkew = 0, done = [], actions }: {
+  items: AuthMessageDto[]; api: Api; clockSkew?: number; done?: DoneMessageDto[]; actions?: MessageDoneActions;
+}) {
   const [open, setOpen] = useState<AuthMessageDto | null>(null);
   const now = useMinuteTick() - clockSkew;
-  if (items.length === 0) return null;
-  const fresh = items.filter((m) => now - m.receivedAt < FRESH_MS);
-  const older = items.filter((m) => now - m.receivedAt >= FRESH_MS);
-  const card = (m: AuthMessageDto) => (
-    <button key={`${m.account}/${m.gmailId}`} type="button" className="auth-card" onClick={() => setOpen(m)}>
-      <span className="s">{m.subject || '(bez předmětu)'}</span>
-      <span className="meta"><span className="age">{ageText(now - m.receivedAt)}</span> · {m.from} · {m.account} ·{' '}
-        <span className="nowrap">{formatShort(m.receivedAt)}</span></span>
-      <span className="auth-hint">Zobrazit kód a odkaz</span>
-    </button>
-  );
+  const handled = done.filter((m) => m.auth);
+  if (items.length === 0 && handled.length === 0) return null;
   return (
     <section className="auth" aria-label="Přihlašovací a ověřovací zprávy">
       <h2>Přihlášení a ověření</h2>
-      {fresh.length > 0 && <div className="auth-cards">{fresh.map(card)}</div>}
-      {older.length > 0 && (
-        <details className="auth-older">
-          <summary>{fresh.length > 0 ? 'Starší' : 'Za posledních 24 hodin'}: {plural(older.length, 'zpráva', 'zprávy', 'zpráv')}</summary>
-          <div className="auth-cards">{older.map(card)}</div>
-        </details>
+      {items.length > 0 && (
+        <div className="auth-cards">
+          {items.map((m) => (
+            <div key={msgKey(m)} className={`auth-card${now - m.receivedAt >= FRESH_MS ? ' old' : ''}`}>
+              <button type="button" className="auth-open" onClick={() => setOpen(m)}>
+                <span className="s">{m.subject || '(bez předmětu)'}</span>
+                <span className="meta"><span className="age">{ageText(now - m.receivedAt)}</span> · {m.from} · {m.account} ·{' '}
+                  <span className="nowrap">{formatShort(m.receivedAt)}</span></span>
+                <span className="auth-hint">Zobrazit kód a odkaz</span>
+              </button>
+              {actions && <MessageDoneButton account={m.account} gmailId={m.gmailId} actions={actions} />}
+            </div>
+          ))}
+        </div>
       )}
+      {actions && <DoneMessages items={handled} actions={actions} label="Vyřízené přihlašovací zprávy" />}
       <Dialog open={open !== null} onOpenChange={(o) => { if (!o) setOpen(null); }}>
         {open && <AuthDetailDialog msg={open} api={api} />}
       </Dialog>

@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AuthMessageDto, DoneStateDto, EditionView, FeedbackInput, LinkResolveDto, ResearchDto, SavedItemDto, UnsubscribeOptionDto } from '../../src/types.ts';
+import type { AuthMessageDto, DoneMessageDto, DoneStateDto, IncomingItemDto, EditionView, FeedbackInput, LinkResolveDto, ResearchDto, SavedItemDto, UnsubscribeOptionDto } from '../../src/types.ts';
 import { App } from './App';
 import { ApiError, type Api, type EventSourceLike } from './api';
 import * as fx from './mocks/fixtures';
@@ -33,7 +33,7 @@ function fakeApi(views: EditionView[]) {
     source: vi.fn(async (id: number, ref: string) => fx.sourceDetail(byId.get(id)!, ref)!),
     triggerEdition: vi.fn(async () => ({ buildId: 99 })),
     syncNow: vi.fn(async () => fx.status(NOW, { pending: 7, activeBuild: null, bootstrap: 'resolved' })),
-    authMessages: vi.fn(async (): Promise<AuthMessageDto[]> => []),
+    authMessages: vi.fn(async (): Promise<AuthMessageDto[]> => authList.filter((m) => !doneMsgs.has(`${m.account}/${m.gmailId}`))),
     authDetail: vi.fn(),
     feedback: vi.fn(async (i: FeedbackInput) => { feedback.push(i); return { id: feedback.length }; }),
     feedbackList: vi.fn(async () => []),
@@ -113,6 +113,29 @@ function fakeApi(views: EditionView[]) {
       dones.delete(`${editionId}/${itemId}`);
       return { ...dto, status: 'undone' as const };
     }),
+    // Příchozí pošta: the inbox list without handled messages; handling one message (`msgFails` ends partial).
+    incoming: vi.fn(async () => {
+      const items = inbox.filter((m) => !doneMsgs.has(`${m.account}/${m.gmailId}`));
+      return { total: items.length, items };
+    }),
+    doneMessages: vi.fn(async () => [...doneMsgs.values()]),
+    markMessage: vi.fn(async (account: string, gmailId: string) => {
+      const m = [...inbox, ...authList].find((x) => x.account === account && x.gmailId === gmailId)!;
+      const partial = msgFails.has(gmailId);
+      const dto: DoneMessageDto = { account, gmailId, receivedAt: m.receivedAt, from: m.from, subject: m.subject,
+        auth: (m as Partial<IncomingItemDto>).auth ?? true, status: partial ? 'partial' : 'done', createdAt: NOW, updatedAt: NOW,
+        archive: partial ? 'failed' : 'removed', restore: null, error: partial ? 'gmail.modify not granted' : null,
+        errorCode: partial ? 'insufficient_scope' : null };
+      doneMsgs.set(`${account}/${gmailId}`, dto);
+      const { from: _f, subject: _s, receivedAt: _r, auth: _a, ...state } = dto;
+      return state;
+    }),
+    undoMessage: vi.fn(async (account: string, gmailId: string) => {
+      const dto = doneMsgs.get(`${account}/${gmailId}`)!;
+      doneMsgs.delete(`${account}/${gmailId}`);
+      const { from: _f, subject: _s, receivedAt: _r, auth: _a, ...state } = dto;
+      return { ...state, status: 'undone' as const, restore: 'restored' as const };
+    }),
     // Kalibrace redakce: the stateful policy mock (PolicySettings.test.tsx covers the interaction).
     ...policyApi().api,
   } satisfies Record<keyof Api, unknown>;
@@ -123,6 +146,10 @@ const savedViews = new Map<number, EditionView>();
 const researches = new Map<string, ResearchDto>();
 const dones = new Map<string, DoneStateDto>();
 const doneFails = new Set<string>();
+const inbox: IncomingItemDto[] = [];
+const authList: AuthMessageDto[] = [];
+const doneMsgs = new Map<string, DoneMessageDto>();
+const msgFails = new Set<string>();
 
 const older = fx.buildView(3, NOW - 26 * H, 'ranní', 'scheduled', 'full');
 const newest = fx.buildView(4, NOW - 2 * H, 'odpolední', 'scheduled', 'sparse');
@@ -134,6 +161,10 @@ beforeEach(() => {
   researches.clear();
   dones.clear();
   doneFails.clear();
+  inbox.length = 0;
+  authList.length = 0;
+  doneMsgs.clear();
+  msgFails.clear();
   for (const v of [older, newest]) savedViews.set(v.buildId, v);
 });
 afterEach(() => cleanup());
@@ -259,18 +290,100 @@ describe('App', () => {
     }
   });
 
-  it('fresh authentication messages are cards with their age; older ones fold into one line', async () => {
-    const f = fakeApi([older, newest]);
+  it('authentication messages of 24 h are all cards (nothing folds), each with its age and "Vyřízeno"', async () => {
     const msg = fx.authMessages(NOW)[0];
-    f.api.authMessages.mockResolvedValue([{ ...msg, gmailId: 'fresh', receivedAt: NOW - 2 * 60_000 },
-      { ...msg, gmailId: 'old', subject: 'Starší kód', receivedAt: NOW - 2 * H }]);
-    render(<App api={f.api} eventSource={() => new FakeEventSource()} />);
+    authList.push({ ...msg, gmailId: 'fresh', receivedAt: NOW - 2 * 60_000 }, { ...msg, gmailId: 'old', subject: 'Starší kód', receivedAt: NOW - 2 * H });
+    render(<App api={fakeApi([older, newest]).api} eventSource={() => new FakeEventSource()} />);
     const sec = await screen.findByRole('region', { name: 'Přihlašovací a ověřovací zprávy' });
     await waitFor(() => expect(sec.textContent).toMatch(/před 2 min/));
-    const older2 = sec.querySelector('details.auth-older') as HTMLDetailsElement;
-    expect(older2.open).toBe(false);
-    expect(older2.querySelector('summary')!.textContent).toBe('Starší: 1 zpráva');
-    expect(older2.textContent).toMatch(/Starší kód/);
+    expect(sec.querySelector('details')).toBeNull();
+    expect(sec.querySelectorAll('.auth-card')).toHaveLength(2);
+    expect(sec.textContent).toMatch(/Starší kód/);
+    expect(sec.textContent).toMatch(/před 2 h/);
+    expect(within(sec).getAllByRole('button', { name: 'Vyřízeno' })).toHaveLength(2);
+  });
+
+  it('"Vyřízeno" on an authentication message hides it; the panel lists it under "Vyřízeno (1)" with "Zrušit vyřízení"', async () => {
+    authList.push({ ...fx.authMessages(NOW)[0], gmailId: 'otp' });
+    const f = fakeApi([older, newest]);
+    render(<App api={f.api} eventSource={() => new FakeEventSource()} />);
+    const sec = await screen.findByRole('region', { name: 'Přihlašovací a ověřovací zprávy' });
+    fireEvent.click(await within(sec).findByRole('button', { name: 'Vyřízeno' }));
+    await waitFor(() => expect(f.api.markMessage).toHaveBeenCalledWith(authList[0].account, 'otp'));
+    await waitFor(() => expect(sec.querySelectorAll('.auth-card')).toHaveLength(0));
+    await waitFor(() => expect(sec.textContent).toMatch(/Vyřízeno \(1\)/));
+    fireEvent.click(within(sec).getByRole('button', { name: 'Zrušit vyřízení' }));
+    await waitFor(() => expect(f.api.undoMessage).toHaveBeenCalledWith(authList[0].account, 'otp'));
+    await waitFor(() => expect(sec.querySelectorAll('.auth-card')).toHaveLength(1));
+  });
+
+  describe('Příchozí', () => {
+    const openIncoming = () => fireEvent.mouseDown(screen.getByRole('tab', { name: /Příchozí/ }));
+
+    it('the tab shows the count, rows with subject, sender · account · age, a "kód" badge; empty state', async () => {
+      inbox.push(...fx.incoming(NOW));
+      await setup();
+      await waitFor(() => expect(screen.getByRole('tab', { name: /Příchozí/ }).textContent).toBe('Příchozí (2)'));
+      openIncoming();
+      const list = await screen.findByRole('region', { name: 'Příchozí pošta' });
+      const rows = within(list).getAllByRole('listitem');
+      expect(rows).toHaveLength(2);
+      expect(rows[0].textContent).toMatch(/Objednávka č\. 4471 odeslána/);
+      expect(rows[0].textContent).toMatch(/Obchod Příklad.*před 4 min/);
+      expect(rows[1].textContent).toMatch(/kód/);
+      expect(rows[1].textContent).not.toMatch(/482/);
+    });
+
+    it('empty: "Vše zpracováno – nic nového od posledního vydání."', async () => {
+      await setup();
+      openIncoming();
+      expect((await screen.findByRole('region', { name: 'Příchozí pošta' })).textContent)
+        .toMatch(/Vše zpracováno – nic nového od posledního vydání\./);
+    });
+
+    it('"Vyřízeno" removes the row; "Vyřízeno (1)" offers "Zrušit vyřízení", which brings it back', async () => {
+      inbox.push(...fx.incoming(NOW));
+      const f = await setup();
+      openIncoming();
+      const list = await screen.findByRole('region', { name: 'Příchozí pošta' });
+      const first = (await within(list).findAllByRole('listitem'))[0];
+      fireEvent.click(within(first).getByRole('button', { name: 'Vyřízeno' }));
+      await waitFor(() => expect(f.api.markMessage).toHaveBeenCalledWith(inbox[0].account, 'in0001'));
+      await waitFor(() => expect(within(list).queryByText('Objednávka č. 4471 odeslána')).toBeNull());
+      const doneSec = await screen.findByRole('region', { name: 'Vyřízené zprávy' });
+      expect(doneSec.textContent).toMatch(/Vyřízeno \(1\)/);
+      expect(doneSec.textContent).toMatch(/Objednávka č\. 4471 odeslána/);
+      fireEvent.click(within(doneSec).getByRole('button', { name: 'Zrušit vyřízení' }));
+      await waitFor(() => expect(f.api.undoMessage).toHaveBeenCalledWith(inbox[0].account, 'in0001'));
+      await waitFor(() => expect(within(list).getByText('Objednávka č. 4471 odeslána')).toBeTruthy());
+    });
+
+    it('a partial handling shows the error and "Dokončit"', async () => {
+      inbox.push(...fx.incoming(NOW));
+      msgFails.add('in0001');
+      await setup();
+      openIncoming();
+      const list = await screen.findByRole('region', { name: 'Příchozí pošta' });
+      fireEvent.click(within((await within(list).findAllByRole('listitem'))[0]).getByRole('button', { name: 'Vyřízeno' }));
+      const doneSec = await screen.findByRole('region', { name: 'Vyřízené zprávy' });
+      await waitFor(() => expect(doneSec.textContent).toMatch(/oprávnění měnit štítky/));
+      expect(within(doneSec).getByRole('button', { name: 'Dokončit' })).toBeTruthy();
+    });
+
+    it('re-reads the list when status.incomingRev changes, not on other status changes', async () => {
+      const f = await setup();
+      const es = FakeEventSource.last!;
+      await waitFor(() => expect(f.api.incoming).toHaveBeenCalled());
+      const n = f.api.incoming.mock.calls.length;
+      const st = fx.status(NOW, { pending: 3, activeBuild: null, bootstrap: 'resolved' });
+      act(() => es.emit('status', { ...st, pending: 4 }));
+      await new Promise((r) => setTimeout(r, 20));
+      expect(f.api.incoming.mock.calls.length).toBe(n);
+      inbox.push(...fx.incoming(NOW));
+      act(() => es.emit('status', { ...st, incomingRev: '2' }));
+      await waitFor(() => expect(f.api.incoming.mock.calls.length).toBe(n + 1));
+      await waitFor(() => expect(screen.getByRole('tab', { name: /Příchozí/ }).textContent).toBe('Příchozí (2)'));
+    });
   });
 
   it('closing a dialog or the source panel returns focus to the control that opened it', async () => {

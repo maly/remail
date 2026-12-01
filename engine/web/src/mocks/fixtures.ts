@@ -1,6 +1,6 @@
 // Synthetic fixtures for the mock API. Entirely invented content (example.* domains, fictional people and
 // organisations); no real mail text. Typed against the engine's boundary types so drift fails `tsc`.
-import type {
+import type { IncomingItemDto,
   AuthDetailDto, AuthMessageDto, BootstrapDto, EditionListItem, EditionView, ExplanationDto, ExplanationKind, ResearchDto, SectionKey,
   SourceDetailDto, SourceRow, StatusDto, TextSeg, ViewItem, ViewSource,
 } from '../../../src/types.ts';
@@ -145,6 +145,15 @@ export function listItem(v: EditionView): EditionListItem {
 export function authMessages(now: number): AuthMessageDto[] {
   return [{ account: ACCOUNTS[0], gmailId: 'auth0001', receivedAt: now - 0.3 * H, from: 'Banka Příklad <noreply@banka.example.com>', subject: 'Váš ověřovací kód' }];
 }
+// V0.2 "Příchozí pošta": messages in no edition yet (newest first).
+export function incoming(now: number): IncomingItemDto[] {
+  return [
+    { account: ACCOUNTS[0], gmailId: 'in0001', receivedAt: now - 4 * 60_000, from: 'Obchod Příklad <info@obchod.example.com>',
+      subject: 'Objednávka č. 4471 odeslána', auth: false, content: 'ok' },
+    { account: ACCOUNTS[1], gmailId: 'in0002', receivedAt: now - 12 * 60_000, from: 'Banka Příklad <noreply@banka.example.com>',
+      subject: 'Váš ověřovací kód [KÓD]', auth: true, content: 'ok' },
+  ];
+}
 export function authDetail(m: AuthMessageDto): AuthDetailDto {
   return { ...m, codes: ['482 913'], links: [{ href: 'https://banka.example.com/overit?t=SYNTHETIC', sensitive: true }],
     gmailUrl: `https://mail.google.com/mail/?authuser=${encodeURIComponent(m.account)}#all/${m.gmailId}` };
@@ -161,7 +170,7 @@ export function status(now: number, o: { pending: number; activeBuild: StatusDto
     pending: o.pending, unavailable: 1, historical: 412, bootstrap: o.bootstrap, activeBuild: o.activeBuild,
     lastFailure: o.lastFailure ?? null,
     budget: { day: '2026-11-26', committedUsd: 0.42, targetUsd: 2, capUsd: 5, overTarget: false, overrun: false },
-    nextSlot: { utc: now + 5 * H, label: 'odpolední' }, jevEnabled: true,
+    nextSlot: { utc: now + 5 * H, label: 'odpolední' }, jevEnabled: true, incomingRev: '1',
   };
 }
 

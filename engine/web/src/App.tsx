@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
-  AuthMessageDto, DoneStateDto, EditionListItem, EditionView as EditionViewDto, FeedbackInput, ResearchStatus, SavedItemDto, ServerEvent, SourceRow, StatusDto,
+  AuthMessageDto, DoneMessageDto, DoneStateDto, EditionListItem, IncomingDto, EditionView as EditionViewDto, FeedbackInput, ResearchStatus, SavedItemDto, ServerEvent, SourceRow, StatusDto,
   ViewItem,
 } from '../../src/types.ts';
 import { ApiError, browserEventSource, connectEvents, createApi, type Api, type EventSourceFactory } from './api';
@@ -10,6 +10,8 @@ import { Masthead, MastTop } from './components/Masthead';
 import { PolicySettings } from './components/policy/PolicySettings';
 import { LiveBar, type AdHocState, type SyncState } from './components/LiveBar';
 import { AuthMessages } from './components/AuthMessages';
+import { Incoming } from './components/Incoming';
+import { msgKey, type MessageDoneActions } from './components/DoneMessages';
 import { BootstrapPanel } from './components/BootstrapPanel';
 import { EditionView, savedKey, type ItemFeedbackType } from './components/Edition';
 import { SourceList } from './components/SourceList';
@@ -50,6 +52,11 @@ export function App({ api: apiProp, eventSource = browserEventSource }: { api?: 
   const [sources, setSources] = useState<SourceRow[] | null>(null);
   const [given, setGiven] = useState<Set<string>>(new Set());
   const [auth, setAuth] = useState<AuthMessageDto[]>([]);
+  // V0.2 "Příchozí pošta": the incoming list, handled single messages, requests in flight; re-read on incomingRev changes.
+  const [incoming, setIncoming] = useState<IncomingDto | null>(null);
+  const [doneMsgs, setDoneMsgs] = useState<DoneMessageDto[]>([]);
+  const [msgPending, setMsgPending] = useState<ReadonlySet<string>>(new Set());
+  const incomingRev = useRef<string | null>(null);
   const [connected, setConnected] = useState(true);
   const [adhoc, setAdhoc] = useState<AdHocState>({ kind: 'idle' });
   const [syncState, setSyncState] = useState<SyncState>({ kind: 'idle' });
@@ -95,6 +102,7 @@ export function App({ api: apiProp, eventSource = browserEventSource }: { api?: 
     try {
       const s = await api.status();
       setStatus(s);
+      incomingRev.current = s.incomingRev;
       setClockSkew(Date.now() - s.serverNow);
       setFatal(null);
     } catch (e) { setFatal((e as Error).message); }
@@ -134,6 +142,31 @@ export function App({ api: apiProp, eventSource = browserEventSource }: { api?: 
     try { setAuth(await api.authMessages()); } catch { /* the panel stays as it was */ }
   }, [api]);
 
+  const loadIncoming = useCallback(async () => {
+    const [inc, dm] = await Promise.allSettled([api.incoming(), api.doneMessages()]);
+    if (inc.status === 'fulfilled') setIncoming(inc.value);
+    if (dm.status === 'fulfilled') setDoneMsgs(dm.value);
+  }, [api]);
+
+  const runDoneMessage = useCallback(async (account: string, gmailId: string, action: 'mark' | 'undo') => {
+    const key = msgKey({ account, gmailId });
+    setMsgPending((s) => new Set(s).add(key));
+    try {
+      await (action === 'mark' ? api.markMessage(account, gmailId) : api.undoMessage(account, gmailId));
+    } catch (e) {
+      setSaveError(`${action === 'mark' ? 'Zprávu se nepodařilo vyřídit' : 'Vyřízení se nepodařilo zrušit'}: ${(e as Error).message}`);
+    } finally {
+      setMsgPending((s) => { const n = new Set(s); n.delete(key); return n; });
+      await Promise.all([loadIncoming(), loadAuth()]);
+    }
+  }, [api, loadIncoming, loadAuth]);
+
+  const msgActions = useMemo<MessageDoneActions>(() => ({
+    pending: msgPending,
+    onDone: (a, g) => void runDoneMessage(a, g, 'mark'),
+    onUndo: (a, g) => void runDoneMessage(a, g, 'undo'),
+  }), [msgPending, runDoneMessage]);
+
   useEffect(() => {
     if (feedback === null && deferredId.current !== null) {
       const id = deferredId.current;
@@ -143,10 +176,10 @@ export function App({ api: apiProp, eventSource = browserEventSource }: { api?: 
   }, [feedback]);
 
   const resync = useCallback(() => {
-    void loadStatus(); void loadEditions(); void loadAuth(); void loadSaved(); void loadResearch();
+    void loadStatus(); void loadEditions(); void loadAuth(); void loadSaved(); void loadResearch(); void loadIncoming();
     setPolicyVersion((v) => v + 1);
   },
-    [loadStatus, loadEditions, loadAuth, loadSaved, loadResearch]);
+    [loadStatus, loadEditions, loadAuth, loadSaved, loadResearch, loadIncoming]);
 
   useEffect(() => { resync(); }, [resync]);
 
@@ -193,7 +226,12 @@ export function App({ api: apiProp, eventSource = browserEventSource }: { api?: 
     onResync: resync,
     onEvent: (e: ServerEvent) => {
       switch (e.type) {
-        case 'status': setStatus(e.data); setClockSkew(Date.now() - e.data.serverNow); break;
+        case 'status':
+          setStatus(e.data); setClockSkew(Date.now() - e.data.serverNow);
+          // The status is pushed only when it changes; a new incomingRev means new mail, a consumed queue or a handled message.
+          if (incomingRev.current !== null && e.data.incomingRev !== incomingRev.current) { void loadIncoming(); void loadAuth(); }
+          incomingRev.current = e.data.incomingRev;
+          break;
         case 'build':
           void loadStatus();
           if (e.data.status === 'empty') setAdhoc({ kind: 'info', text: 'Nebylo co redigovat, nové vydání nevzniklo.' });
@@ -415,7 +453,7 @@ export function App({ api: apiProp, eventSource = browserEventSource }: { api?: 
       {fatal && !status && <div className="notice" role="alert">Server enginu neodpovídá: {fatal}</div>}
       {status && <LiveBar status={status} connected={connected} adhoc={adhoc} onAdHoc={triggerAdHoc}
         sync={syncState} onSync={syncNow} clockSkew={clockSkew} />}
-      <AuthMessages items={auth} api={api} clockSkew={clockSkew} />
+      <AuthMessages items={auth} api={api} clockSkew={clockSkew} done={doneMsgs} actions={msgActions} />
       {status && status.bootstrap !== 'resolved' && <BootstrapPanel api={api} onChanged={resync} />}
       {(editions !== null || saved !== null) && (
         <LinkApiContext.Provider value={api.resolveLink}>
@@ -423,6 +461,7 @@ export function App({ api: apiProp, eventSource = browserEventSource }: { api?: 
         <Tabs value={shownTab} onValueChange={setTab}>
           <TabsList aria-label="Pohled">
             <TabsTrigger value="edition">Vydání</TabsTrigger>
+            <TabsTrigger value="incoming">Příchozí{incoming ? ` (${incoming.total})` : ''}</TabsTrigger>
             {viewShown && <TabsTrigger value="list">Všechny zprávy{sources ? ` (${sources.length})` : ''}</TabsTrigger>}
             <TabsTrigger value="saved">Uloženo na později{saved && saved.length > 0 ? ` (${saved.length})` : ''}</TabsTrigger>
           </TabsList>
@@ -441,6 +480,9 @@ export function App({ api: apiProp, eventSource = browserEventSource }: { api?: 
               <SourceList rows={sources} view={viewShown} onSource={onEditionSource} onMissing={onMissing} onItem={goToItem} given={given} />
             </TabsContent>
           )}
+          <TabsContent value="incoming">
+            <Incoming data={incoming} done={doneMsgs} actions={msgActions} clockSkew={clockSkew} />
+          </TabsContent>
           <TabsContent value="saved">
             <SavedList items={saved} error={savedError} isSaved={(x) => isSaved(savedKey(x.editionId, x.itemId))}
               onToggleSave={(x) => void toggleSave(x.editionId, x.itemId, segsToPlain(x.item.title))}
