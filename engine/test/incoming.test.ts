@@ -38,6 +38,20 @@ test('incoming: pending messages newest first with masked subject and sender; th
   assert.ok(!JSON.stringify(env.s.queries.incoming()).includes(CODE));
 });
 
+test('incoming: a bare code in a subject stays hidden until Jev ran; Jev classifying a message changes incomingRev', async (t) => {
+  const env = testEngine(t);
+  env.deliver(A, { id: 'ig', internalDate: at('2026-11-26T07:50:00Z'), subject: `Instagram: ${CODE}`, body: 'Ahoj.' });
+  await env.s.sync.syncAll();
+  assert.ok(!JSON.stringify(env.s.queries.incoming()).includes(CODE), 'no Jev verdict yet: masked like the login panel');
+  assert.equal(env.s.queries.incoming().items[0].auth, false, 'the "kód" badge needs Jev or an auth-looking subject');
+  const rev = env.s.queries.status().incomingRev;
+  env.jev.push({ choices: { message_type: 'Autentizace' } });
+  await env.s.jevWorker.runOnce();
+  assert.notEqual(env.s.queries.status().incomingRev, rev);
+  assert.equal(env.s.queries.incoming().items[0].auth, true);
+  assert.ok(!JSON.stringify(env.s.queries.incoming()).includes(CODE));
+});
+
 test('incoming: handled messages leave the list; after an edition the list is empty', async (t) => {
   const env = await withMail(t);
   await env.s.done.markMessage(B, 'order');

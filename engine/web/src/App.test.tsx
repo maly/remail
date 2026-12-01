@@ -358,6 +358,19 @@ describe('App', () => {
       await waitFor(() => expect(within(list).getByText('Objednávka č. 4471 odeslána')).toBeTruthy());
     });
 
+    it('after "Vyřízeno" a short confirmation offers "Vrátit" right away', async () => {
+      inbox.push(...fx.incoming(NOW));
+      const f = await setup();
+      openIncoming();
+      const list = await screen.findByRole('region', { name: 'Příchozí pošta' });
+      fireEvent.click(within((await within(list).findAllByRole('listitem'))[0]).getByRole('button', { name: 'Vyřízeno' }));
+      const toast = (await screen.findByText(/Vyřízeno: Objednávka č\. 4471 odeslána/)).closest('.toast') as HTMLElement;
+      expect(toast.getAttribute('role')).toBe('status');
+      fireEvent.click(within(toast).getByRole('button', { name: 'Vrátit' }));
+      await waitFor(() => expect(f.api.undoMessage).toHaveBeenCalledWith(inbox[0].account, 'in0001'));
+      await waitFor(() => expect(screen.queryByText(/Vyřízeno: Objednávka/)).toBeNull());
+    });
+
     it('a partial handling shows the error and "Dokončit"', async () => {
       inbox.push(...fx.incoming(NOW));
       msgFails.add('in0001');

@@ -57,6 +57,13 @@ export function App({ api: apiProp, eventSource = browserEventSource }: { api?: 
   const [doneMsgs, setDoneMsgs] = useState<DoneMessageDto[]>([]);
   const [msgPending, setMsgPending] = useState<ReadonlySet<string>>(new Set());
   const incomingRev = useRef<string | null>(null);
+  // Short confirmation right after handling a message, with "Vrátit" (the "Vyřízeno (N)" section keeps it for 24 h).
+  const [doneToast, setDoneToast] = useState<{ account: string; gmailId: string; subject: string } | null>(null);
+  useEffect(() => {
+    if (!doneToast) return;
+    const h = setTimeout(() => setDoneToast(null), 8000);
+    return () => clearTimeout(h);
+  }, [doneToast]);
   const [connected, setConnected] = useState(true);
   const [adhoc, setAdhoc] = useState<AdHocState>({ kind: 'idle' });
   const [syncState, setSyncState] = useState<SyncState>({ kind: 'idle' });
@@ -150,16 +157,19 @@ export function App({ api: apiProp, eventSource = browserEventSource }: { api?: 
 
   const runDoneMessage = useCallback(async (account: string, gmailId: string, action: 'mark' | 'undo') => {
     const key = msgKey({ account, gmailId });
+    const subject = [...(incoming?.items ?? []), ...auth].find((m) => msgKey(m) === key)?.subject ?? '';
     setMsgPending((s) => new Set(s).add(key));
+    if (action === 'undo') setDoneToast((t) => (t && msgKey(t) === key ? null : t));
     try {
-      await (action === 'mark' ? api.markMessage(account, gmailId) : api.undoMessage(account, gmailId));
+      const st = await (action === 'mark' ? api.markMessage(account, gmailId) : api.undoMessage(account, gmailId));
+      if (action === 'mark' && st.status === 'done') setDoneToast({ account, gmailId, subject });
     } catch (e) {
       setSaveError(`${action === 'mark' ? 'Zprávu se nepodařilo vyřídit' : 'Vyřízení se nepodařilo zrušit'}: ${(e as Error).message}`);
     } finally {
       setMsgPending((s) => { const n = new Set(s); n.delete(key); return n; });
       await Promise.all([loadIncoming(), loadAuth()]);
     }
-  }, [api, loadIncoming, loadAuth]);
+  }, [api, loadIncoming, loadAuth, incoming, auth]);
 
   const msgActions = useMemo<MessageDoneActions>(() => ({
     pending: msgPending,
@@ -494,6 +504,12 @@ export function App({ api: apiProp, eventSource = browserEventSource }: { api?: 
         </LinkApiContext.Provider>
       )}
       {saveError && <div className="toast" role="alert">{saveError}</div>}
+      {doneToast && !saveError && (
+        <div className="toast" role="status">
+          Vyřízeno: {doneToast.subject || '(bez předmětu)'}{' '}
+          <button type="button" className="link-btn" onClick={() => msgActions.onUndo(doneToast.account, doneToast.gmailId)}>Vrátit</button>
+        </div>
+      )}
       <SourcePanel api={api} target={sourceTarget} onClose={() => setSourceTarget(null)}
         onMissing={(ref, label) => { setSourceTarget(null); onMissing(ref, label); }} />
       <FeedbackDialog target={feedback} onClose={() => setFeedback(null)} onSubmit={submitFeedback} unsubscribe={unsubscribeApi} />
