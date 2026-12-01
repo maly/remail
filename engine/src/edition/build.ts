@@ -12,6 +12,7 @@ import type {
   AccountSyncResult, BuildPhase, BuildService, BuildStatus, CallStatus, Clock, Db, EditionOutputV2, EditorInput, EventBus,
   FailReason, ModelRunner, Ms, OrRequestBody, SyncService, TextPipeline, TriggerResult,
 } from '../types.ts';
+import { HANDLED_MESSAGE_SQL } from './done.ts';
 import { ASSEMBLERS, ASSEMBLER_VERSION } from './assemble.ts';
 import { assembleMeta, buildAccounts, freeze, getBuild, IntegrityError, labelOf, type BuildRow } from './freeze.ts';
 import { publishTx, readVerified, type PublishHooks, type ReadableArtifacts } from './publish.ts';
@@ -396,11 +397,15 @@ export function createBuildService(d: BuildDeps): EngineBuildService {
           id, r.account, r.ok ? 1 : 0, r.status, r.error, a?.history_id ?? null, a?.last_ok_at ?? null,
         );
       }
+      // V0.2 "Příchozí pošta": messages the reader handled on their own stay out of the snapshot (build_skipped);
+      // the publication marks them processed if they are still handled then.
       const rows = db.all<{ seq: number }>(
         `SELECT m.seq FROM messages m JOIN message_content c ON c.seq = m.seq
-          WHERE m.state = 'pending' AND c.status IN ('ok', 'failed')
+          WHERE m.state = 'pending' AND c.status IN ('ok', 'failed') AND NOT ${HANDLED_MESSAGE_SQL}
           ORDER BY m.internal_date, m.account, m.gmail_id`,
       );
+      db.run(`INSERT INTO build_skipped (build_id, message_seq)
+        SELECT ?, m.seq FROM messages m WHERE m.state = 'pending' AND ${HANDLED_MESSAGE_SQL}`, id);
       rows.forEach((r, i) => db.run('INSERT INTO build_messages (build_id, message_seq, ref_n) VALUES (?, ?, ?)', id, r.seq, i + 1));
       const unavailable = db.get<{ n: number }>(
         `SELECT count(*) AS n FROM messages m JOIN message_content c ON c.seq = m.seq WHERE m.state = 'pending' AND c.status = 'retrying'`,

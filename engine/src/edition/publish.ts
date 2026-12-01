@@ -3,6 +3,7 @@ import { EngineError } from '../errors.ts';
 import type { ArtifactStore, Db, Ms } from '../types.ts';
 import { ownsDb } from '../instance.ts';
 import { IntegrityError } from './freeze.ts';
+import { HANDLED_MESSAGE_SQL } from './done.ts';
 import { assignItemNumbers } from './items.ts';
 
 // Publication transaction (architecture §8.4): consumption of the WHOLE snapshot and 'published' are one SQLite
@@ -68,6 +69,14 @@ export function publishTx(db: Db, a: PublishArgs): PublishOutcome {
       if (consumed !== b.snapshot_count) {
         throw new IntegrityError(`consumed ${consumed} of ${b.snapshot_count ?? 0} snapshot messages`);
       }
+      // V0.2 "Příchozí pošta": handled messages the snapshot skipped leave the queue with this edition – only those
+      // still handled now (an undo between the snapshot and the publication puts the message into the next build).
+      db.run(
+        `UPDATE messages SET state = 'processed', processed_build = ?1, state_at = ?2
+          WHERE seq IN (SELECT message_seq FROM build_skipped WHERE build_id = ?1) AND state = 'pending'
+            AND seq IN (SELECT m.seq FROM messages m WHERE ${HANDLED_MESSAGE_SQL})`,
+        a.buildId, now,
+      );
       assignItemNumbers(db, a.buildId, a.itemIds);
       a.hooks?.inTx?.(a.buildId);
       const r = db.run(
