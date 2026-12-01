@@ -21,7 +21,7 @@ import { A, B, at, edition, item, testEngine, type Env, type EnvOptions } from '
 type T = Parameters<typeof testEngine>[0];
 
 interface ServeOptions { webDir?: string | null; oauth?: OAuthPort | null; onAccountConnected?(a: string): void;
-  queries?: EditionQueries; log?(l: string): void; sync?: { runNow(): Promise<void> } }
+  queries?: EditionQueries; log?(l: string): void; sync?: { runNow(): Promise<void> }; lanHosts?: string[] }
 
 async function serve(t: T, env: Env, o: ServeOptions = {}) {
   const bootstrap = createBootstrapService({
@@ -30,7 +30,7 @@ async function serve(t: T, env: Env, o: ServeOptions = {}) {
   const api = createApiServer({
     queries: (o.queries ?? env.s.queries) as typeof env.s.queries, builds: env.s.builds, feedback: env.s.feedback, saved: env.s.saved, bootstrap,
     links: env.s.links, unsubscribe: env.s.unsubscribe, diag: env.s.diag, events: env.s.events, oauth: o.oauth ?? null, onAccountConnected: o.onAccountConnected, sync: o.sync,
-    webDir: o.webDir === undefined ? null : o.webDir, statusIntervalMs: 60_000, log: o.log,
+    webDir: o.webDir === undefined ? null : o.webDir, statusIntervalMs: 60_000, log: o.log, lanHosts: o.lanHosts,
   });
   const port = await api.listen(0, '127.0.0.1');
   defer(t, () => { void api.close(); });
@@ -66,6 +66,28 @@ test('Host header: only loopback names with the listening port', async (t) => {
     assert.deepEqual(r.json, { error: 'forbidden host', code: 'bad_request' });
     assert.equal(r.headers['content-security-policy'], CSP, 'CSP also on refusals');
   }
+});
+
+test('LAN hosts: listed names are accepted as Host and Origin with the port, nothing else is', async (t) => {
+  const env = await withEnv(t);
+  const srv = await serve(t, env, { lanHosts: ['192.168.1.250'] });
+  const lan = `192.168.1.250:${srv.port}`;
+  assert.equal((await srv.get('/api/status', { host: lan })).status, 200);
+  assert.equal((await srv.get('/api/status', { host: `localhost:${srv.port}` })).status, 200, 'loopback stays allowed');
+  for (const host of ['192.168.1.250', `192.168.1.251:${srv.port}`, `192.168.1.250:${srv.port + 1}`]) {
+    assert.equal((await srv.get('/api/status', { host })).status, 403, host);
+  }
+  // Mutations: the exact LAN origin passes the guard (the route then answers on its own), a foreign one does not.
+  const ok = await srv.post('/api/no-such-route', {}, { host: lan, origin: `http://${lan}` });
+  assert.equal(ok.status, 404, ok.text);
+  for (const origin of [`http://192.168.1.251:${srv.port}`, `https://${lan}`, 'http://192.168.1.250']) {
+    const r = await srv.post('/api/no-such-route', {}, { host: lan, origin });
+    assert.equal(r.status, 403, origin);
+    assert.deepEqual(r.json, { error: 'forbidden origin', code: 'bad_request' });
+  }
+  // Without the option the LAN address is a foreign host.
+  const plain = await serve(t, env);
+  assert.equal((await plain.get('/api/status', { host: `192.168.1.250:${plain.port}` })).status, 403);
 });
 
 test('security headers: strict CSP, nosniff, no CORS, API never cached', async (t) => {

@@ -248,7 +248,10 @@ Na Linuxu musí `engine-data/` patřit uživateli s UID 1000 (`node` v obrazu).
   `engine/frozen/PROVENANCE.json`, `engine-data/`.
 - Služba systemd uživatele (`loginctl enable-linger` už je zapnutý): `engine/deploy/remail-engine.service` →
   `~/.config/systemd/user/`, `systemctl --user enable --now remail-engine`, log `journalctl --user -u remail-engine -f`.
-- Přístup z desktopu tunelem `ssh -L 3100:localhost:3100 home` → `http://localhost:3100` (i OAuth „Znovu autorizovat“).
+- Přístup z celé LAN přímo na `http://192.168.1.250:3100` (pokyn 1. 12. 2026): v `.env.engine` na serveru
+  `ENGINE_HOST=0.0.0.0` a `ENGINE_LAN_HOSTS=192.168.1.250`. Engine nemá přihlášení – kdo je v LAN, vidí poštu.
+- OAuth „Znovu autorizovat“ jen přes `localhost` (Google jinou `http` adresu nepřijme): jednorázově tunel
+  `ssh -L 3100:localhost:3100 home` a v prohlížeči `http://localhost:3100`.
 - Aktualizace: lokálně `git push home master`, na serveru
   `export PATH=~/.local/opt/node24/bin:$PATH; cd ~/remail && git pull && npm ci && npm --prefix engine/web ci && npm --prefix engine/web run build && systemctl --user restart remail-engine`.
 - Lokální engine už nespouštět: dvě instance nad různými daty = dvojí synchronizace, vydání i útrata.

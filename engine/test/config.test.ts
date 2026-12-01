@@ -46,6 +46,19 @@ test('host must be loopback; 0.0.0.0 only inside Docker', () => {
   assert.throws(() => loadConfig({ ENGINE_HOST: '192.168.1.5' }), /loopback/);
   assert.throws(() => loadConfig({ ENGINE_HOST: '0.0.0.0' }), /loopback/);
   assert.equal(loadConfig({ ENGINE_HOST: '0.0.0.0', ENGINE_DOCKER: '1' }).host, '0.0.0.0');
+  assert.deepEqual(loadConfig({}).lanHosts, []);
+});
+
+test('LAN access: 0.0.0.0 only with explicit ENGINE_LAN_HOSTS (user decision 2026-12-01)', () => {
+  const c = loadConfig({ ENGINE_HOST: '0.0.0.0', ENGINE_LAN_HOSTS: '192.168.1.250, Remail.Home ' });
+  assert.equal(c.host, '0.0.0.0');
+  assert.deepEqual(c.lanHosts, ['192.168.1.250', 'remail.home']);
+  // The LAN names never widen the bind beyond 0.0.0.0 / loopback, and a specific LAN address is still refused.
+  assert.throws(() => loadConfig({ ENGINE_HOST: '192.168.1.250', ENGINE_LAN_HOSTS: '192.168.1.250' }), /loopback/);
+  // Only plain host names or IPv4 addresses: no ports, schemes, wildcards or empty entries.
+  for (const bad of ['192.168.1.250:3100', 'http://192.168.1.250', '*', 'a,,b', 'evil example', '[::1]']) {
+    assert.throws(() => loadConfig({ ENGINE_HOST: '0.0.0.0', ENGINE_LAN_HOSTS: bad }), /ENGINE_LAN_HOSTS/, bad);
+  }
 });
 
 test('secrets never appear in JSON or inspect output', () => {

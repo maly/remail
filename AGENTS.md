@@ -62,7 +62,7 @@ rozšiřovat existující implementaci.
 **Platnost:** pravidla v tomto oddílu platí pro testovací nástroj (`src/`, `public/`, `test/`). Pro `engine/` pravidla
 „AI jen na kliknutí“, „žádný polling“ a „ukládání = JSON soubory“ nahrazuje zadání enginu (oddíl *Pravidla enginu* níže).
 Beze změny platí pro obojí: Gmail jen `gmail.readonly` a HTTP `GET` (jedinou výjimkou je „Vyřízeno“ v enginu, viz
-*Pravidla enginu*), jen localhost, `techError()`, obsah pošty nikdy
+*Pravidla enginu*), jen localhost (výjimkou je přístup enginu z domácí LAN, viz *Pravidla enginu*), `techError()`, obsah pošty nikdy
 jako HTML, klíče jen na serveru a nikdy v logu, data ani tajemství nepatří do Gitu.
 
 - **Pouze ekosystém Node.js.** Žádný databázový server, Redis, fronty ani další služby. Ukládání = JSON soubory.
@@ -123,6 +123,11 @@ jako HTML, klíče jen na serveru a nikdy v logu, data ani tajemství nepatří 
   `127.0.0.1:3100`). Server přijímá jen `Host` `localhost|127.0.0.1|[::1]:<port>`, mutace jen s přesným loopback `Origin`
   a `application/json`, bez CORS, s CSP `default-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'`.
   Diagnostika (`/api/diag/*`) není v UI a podléhá stejným ochranám.
+  **Výjimka – domácí LAN** (pokyn uživatele 1. 12. 2026, server `home`): s `ENGINE_LAN_HOSTS` (výslovný seznam jmen nebo
+  IPv4 bez portu, např. `192.168.1.250`) smí být `ENGINE_HOST=0.0.0.0` i mimo Docker a server přijímá i tato jména jako
+  `Host` a `Origin` (`http://<jméno>:<port>`). Engine nemá přihlášení – kdo dosáhne na adresu v LAN, čte poštu a může
+  vyřizovat a utrácet rozpočet. Bez `ENGINE_LAN_HOSTS` platí čistý loopback; `*` ani rozsahy nejsou přípustné.
+  OAuth redirect zůstává `http://localhost:<port>` (Google jinou `http` adresu nepřijme), reautorizace tedy přes localhost.
 - **Bootstrap** (import T20, aktivační kontrola, hranice historické pošty) jen na výslovný pokyn uživatele; hranice se nikdy
   nepotvrzuje automaticky. Dokud není rozřešen, žádné vydání nevznikne.
 - **Vysvětli (`engine/src/explain/`)**: jen na výslovné kliknutí, stejná cesta jako redaktor, model DeepSeek V4 Pro s nízkým reasoningem (`FROZEN_MODELS.explainer`, pokyn 27. 11. 2026; `runOpenRouter('explain')`,

@@ -311,7 +311,7 @@ export async function composeEngine(config: EngineConfig, o: ComposeOverrides = 
           log(`oauth: account connected (${account})`);
           poller.kick();
         },
-        webDir: o.webDir, log,
+        webDir: o.webDir, log, lanHosts: config.lanHosts,
       });
       engine!.api = api;
       const port = await api.listen(config.port, config.host);

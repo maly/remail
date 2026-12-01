@@ -100,6 +100,7 @@ export interface EngineSecrets {
 
 export interface EngineConfig {
   readonly host: string;
+  readonly lanHosts: readonly string[];   // ENGINE_LAN_HOSTS: extra Host/Origin names for the home LAN (no port)
   readonly port: number;
   readonly dataDir: string;               // absolute; holds engine.db, tokens.json, artifacts/
   readonly dbPath: string;
@@ -181,11 +182,25 @@ export const MAX_BUILD_TIMEOUT_S = 600;
 export const MAX_BUDGET_CAP_USD = 5;
 export const MAX_PREPROCESS_WAIT_S = 120;    // korekce po vydání č. 1: at most 120 s within the 600 s build deadline
 
+// Plain DNS name or IPv4 address, lower case: no port, scheme, wildcard, IPv6 brackets or whitespace.
+const LAN_HOST = /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*$/;
+
+// LAN access (user decision 2026-12-01): names under which the home LAN reaches the engine, accepted as Host/Origin
+// next to the loopback names. The engine has no login; these names are the whole access decision.
+function lanHosts(env: Env): string[] {
+  const raw = str(env, 'ENGINE_LAN_HOSTS');
+  if (raw === null) return [];
+  const hosts = raw.split(',').map((h) => h.trim().toLowerCase());
+  for (const h of hosts) if (!LAN_HOST.test(h)) throw new Error('invalid ENGINE_LAN_HOSTS (plain host names or IPv4, comma-separated)');
+  return [...new Set(hosts)];
+}
+
 export function loadConfig(env: Env = process.env, cwd: string = process.cwd()): EngineConfig {
   const host = str(env, 'ENGINE_HOST') ?? '127.0.0.1';
-  // Bind-all is only for the container, where compose publishes the port on 127.0.0.1 only.
-  if (!LOOPBACK.has(host) && !(host === '0.0.0.0' && bool(env, 'ENGINE_DOCKER', false))) {
-    throw new Error('ENGINE_HOST must be a loopback address (0.0.0.0 only with ENGINE_DOCKER=1)');
+  const lan = lanHosts(env);
+  // Bind-all: inside the container (compose publishes the port on 127.0.0.1 only), or for explicitly listed LAN names.
+  if (!LOOPBACK.has(host) && !(host === '0.0.0.0' && (bool(env, 'ENGINE_DOCKER', false) || lan.length > 0))) {
+    throw new Error('ENGINE_HOST must be a loopback address (0.0.0.0 only with ENGINE_DOCKER=1 or ENGINE_LAN_HOSTS)');
   }
   const port = req(env, 'ENGINE_PORT', 3100, { int: true, min: 1 });
   if (port > 65535) throw new Error('invalid ENGINE_PORT');
@@ -210,6 +225,7 @@ export function loadConfig(env: Env = process.env, cwd: string = process.cwd()):
 
   const config = {
     host,
+    lanHosts: lan,
     port,
     dataDir,
     dbPath: resolve(dataDir, 'engine.db'),

@@ -12,8 +12,9 @@ import { createSseHub, createStatusPublisher, type SseHub, type StatusPublisher 
 // HTTP server of the engine (architecture §12): REST + SSE + the built web UI (engine/web/dist, SPA fallback).
 // Protections:
 //  - only a loopback Host header with the listening port (DNS rebinding); in Docker the server binds 0.0.0.0 but
-//    compose publishes the port on 127.0.0.1 only;
-//  - every mutation needs an exact loopback Origin and Content-Type application/json; no CORS headers at all;
+//    compose publishes the port on 127.0.0.1 only; with ENGINE_LAN_HOSTS (user decision 2026-12-01) also the listed
+//    LAN names with the port, and the server binds 0.0.0.0;
+//  - every mutation needs an exact allowed Origin and Content-Type application/json; no CORS headers at all;
 //  - strict CSP and related headers on every response; API responses are never cached;
 //  - errors as `{ error, code }` with technical, content-free messages.
 
@@ -27,6 +28,7 @@ export interface ApiOptions extends RouteDeps {
   log?(line: string): void;                 // technical lines only
   heartbeatMs?: number;
   statusIntervalMs?: number;
+  lanHosts?: readonly string[];             // ENGINE_LAN_HOSTS: accepted as Host/Origin next to the loopback names
 }
 
 export interface ApiServer {
@@ -63,7 +65,8 @@ export function createApiServer(o: ApiOptions): ApiServer {
   const hub = createSseHub({ events: o.events, status: () => o.queries.status(), heartbeatMs: o.heartbeatMs, onError });
   const status = createStatusPublisher({ events: o.events, queries: o.queries, intervalMs: o.statusIntervalMs, onError });
 
-  const allowedHosts = () => new Set(boundPort === null ? [] : LOOPBACK_HOSTS.map((h) => `${h}:${boundPort}`));
+  const names = [...LOOPBACK_HOSTS, ...(o.lanHosts ?? [])];
+  const allowedHosts = () => new Set(boundPort === null ? [] : names.map((h) => `${h}:${boundPort}`));
 
   const app = express();
   app.disable('x-powered-by');
