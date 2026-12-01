@@ -1,8 +1,10 @@
 import { EngineError } from '../errors.ts';
 import { MESSAGE_COLUMNS, toRaw, type MessageRow } from '../work/shared.ts';
 import { AUTH_TYPE } from '../work/jevWorker.ts';
+import { HANDLED_MESSAGE_SQL } from './done.ts';
 import type {
-  AccountStatus, ArtifactRef, AuthDetailDto, AuthMessageDto, BootstrapDto, Budget, BuildPhase, Clock, Db, EditionListItem, EditionQueries,
+  AccountStatus, ArtifactRef, AuthDetailDto, AuthMessageDto, BootstrapDto, Budget, BuildPhase, Clock, Db, DoneArchive, DoneMessageDto,
+  DoneRestore, DoneSourceDto, DoneStatus, EditionListItem, EditionQueries, IncomingDto,
   EditionView, FailReason, InputManifest, MessageState, Ms, ResearchStatusDto, SourceDetailDto, SourceRow, StatusDto, TextPipeline,
 } from '../types.ts';
 import { citedBy, gmailUrl, parseSourceRef, safeHref, toSegs, viewSource } from './assemble.ts';
@@ -19,7 +21,7 @@ export interface QueryDeps {
   clock: Clock;
   artifacts: ReadableArtifacts;
   budget: Pick<Budget, 'today'>;
-  pipeline: Pick<TextPipeline, 'prepare' | 'extractAuthSecrets'>;
+  pipeline: Pick<TextPipeline, 'prepare' | 'extractAuthSecrets' | 'isAuthSubject'>;
   nextSlot: () => { utc: Ms; label: string };
   nextRetry?: () => { at: Ms; buildId: number } | null;
   research?: () => ResearchStatusDto;       // V0.2 "Zjisti víc" (late-bound: composed after the queries)
@@ -31,6 +33,9 @@ export interface EngineQueries extends EditionQueries {
 }
 
 const H = 3_600_000;
+const INCOMING_LIMIT = 200;                // V0.2 "Příchozí pošta": newest first; total counts all
+// Jev's latest successful verdict on the message is "authentication".
+const JEV_AUTH_SQL = `(SELECT message_type FROM jev_results WHERE message_seq = m.seq AND status = 'ok' ORDER BY id DESC LIMIT 1) = ?`;
 
 // Readers of the immutable artifacts of a published build (sha256-verified). They do not check visibility: the caller
 // decides (edition queries: the EDITION_TTL_H window; saved items: only what the reader saved, see saved.ts).
@@ -85,7 +90,7 @@ export function createQueries(d: QueryDeps): EngineQueries {
       `SELECT ${MESSAGE_COLUMNS}, j.message_type AS jev_type
          FROM messages m JOIN message_content c ON c.seq = m.seq
          JOIN jev_results j ON j.id = (SELECT max(id) FROM jev_results WHERE message_seq = m.seq AND status = 'ok')
-        WHERE j.message_type = ? AND m.internal_date >= ? AND c.status = 'ok'
+        WHERE j.message_type = ? AND m.internal_date >= ? AND c.status = 'ok' AND NOT ${HANDLED_MESSAGE_SQL}
         ORDER BY m.internal_date DESC, m.seq DESC`,
       AUTH_TYPE, since,
     );
@@ -95,6 +100,27 @@ export function createQueries(d: QueryDeps): EngineQueries {
     // Lists never show codes: sender and subject go through the same masking as the editor input.
     const p = d.pipeline.prepare(toRaw(r), { isAuth: true });
     return { account: r.account, gmailId: r.gmail_id, receivedAt: r.internal_date, from: p.from, subject: p.subject };
+  }
+
+  // Lists of single messages (incoming, handled): subject and sender masked like the login panel. A message counts as
+  // authentication when Jev said so or its subject already looks like one (before Jev ran): the code never shows.
+  function listed(r: MessageRow & { jev_auth: number }) {
+    const auth = r.jev_auth === 1 || d.pipeline.isAuthSubject(r.subject);
+    const p = d.pipeline.prepare(toRaw(r), { isAuth: auth });
+    return { account: r.account, gmailId: r.gmail_id, receivedAt: r.internal_date, from: p.from, subject: p.subject, auth };
+  }
+
+  // Numbers only (no mail text): changes when a message arrives, its content arrives, an edition consumes the queue or
+  // a message operation changes. The UI re-reads the lists when it changes (status is pushed only on change).
+  function incomingRev(): string {
+    const q = db.get<{ seq: number; pending: number; retrying: number }>(
+      `SELECT coalesce(max(m.seq), 0) AS seq, coalesce(sum(m.state = 'pending'), 0) AS pending,
+              coalesce(sum(m.state = 'pending' AND c.status = 'retrying'), 0) AS retrying
+         FROM messages m LEFT JOIN message_content c ON c.seq = m.seq`)!;
+    const o = db.get<{ n: number; at: number; st: number }>(
+      `SELECT count(*) AS n, coalesce(max(updated_at), 0) AS at, coalesce(sum(id * length(status)), 0) AS st
+         FROM done_ops WHERE kind = 'message'`)!;
+    return `${q.seq}:${q.pending}:${q.retrying}:${o.n}.${o.at}.${o.st}`;
   }
 
   const retryOf = (buildId: number): Ms | null => {
@@ -132,6 +158,7 @@ export function createQueries(d: QueryDeps): EngineQueries {
         budget: d.budget.today(),
         nextSlot: d.nextSlot(),
         jevEnabled: d.config.jevEnabled,
+        incomingRev: incomingRev(),
         ...(d.research ? { research: d.research() } : {}),
       };
     },
@@ -172,6 +199,29 @@ export function createQueries(d: QueryDeps): EngineQueries {
 
     authMessages(): AuthMessageDto[] {
       return authRows().map(authDto);
+    },
+
+    incoming(): IncomingDto {
+      const where = `m.state = 'pending' AND NOT ${HANDLED_MESSAGE_SQL}`;
+      const total = db.get<{ n: number }>(`SELECT count(*) AS n FROM messages m WHERE ${where}`)!.n;
+      const rows = db.all<MessageRow & { jev_auth: number }>(
+        `SELECT ${MESSAGE_COLUMNS}, ${JEV_AUTH_SQL} AS jev_auth FROM messages m JOIN message_content c ON c.seq = m.seq
+          WHERE ${where} ORDER BY m.internal_date DESC, m.seq DESC LIMIT ?`, AUTH_TYPE, INCOMING_LIMIT);
+      return { total, items: rows.map((r) => ({ ...listed(r), content: r.content_status as 'ok' | 'retrying' | 'failed' })) };
+    },
+
+    doneMessages(): DoneMessageDto[] {
+      const since = clock.now() - d.config.authWindowH * H;
+      const rows = db.all<MessageRow & { jev_auth: number; status: DoneStatus; created_at: number; updated_at: number;
+        archive: DoneArchive; restore: DoneRestore | null; error: string | null; error_code: DoneSourceDto['errorCode'] }>(
+        `SELECT ${MESSAGE_COLUMNS}, ${JEV_AUTH_SQL} AS jev_auth, o.status, o.created_at, o.updated_at,
+                x.archive, x.restore, x.error, x.error_code
+           FROM done_ops o JOIN done_op_messages x ON x.op_id = o.id
+           JOIN messages m ON m.account = o.account AND m.gmail_id = o.gmail_id JOIN message_content c ON c.seq = m.seq
+          WHERE o.kind = 'message' AND o.status <> 'undone' AND o.created_at >= ?
+          ORDER BY o.created_at DESC, o.id DESC`, AUTH_TYPE, since);
+      return rows.map((r) => ({ ...listed(r), status: r.status, createdAt: r.created_at, updatedAt: r.updated_at,
+        archive: r.archive, restore: r.restore, error: r.error, errorCode: r.error_code }));
     },
 
     authDetail(account, gmailId): AuthDetailDto {

@@ -195,6 +195,17 @@ export function apiRouter(d: RouteDeps, hub: SseHub): Router {
   });
   r.delete('/done/:id/:itemId', async (req, res) => { res.json(await done().undo(...item(req))); });
 
+  // ── Příchozí pošta (V0.2): messages in no edition yet, and handling one message on its own ──
+  // Lists come from the DB (masked subject and sender, no Gmail call); POST / DELETE answer with the state only.
+  r.get('/incoming', (_req, res) => { res.json(d.queries.incoming()); });
+  r.get('/done-messages', (_req, res) => { res.json(d.queries.doneMessages()); });
+  const message = (req: Request): [string, string] => [String(req.params.account), String(req.params.gmailId)];
+  r.post('/done-message/:account/:gmailId', async (req, res) => {
+    if (Object.keys(body(req)).length) throw bad('no parameters expected');
+    res.json(await done().markMessage(...message(req)));
+  });
+  r.delete('/done-message/:account/:gmailId', async (req, res) => { res.json(await done().undoMessage(...message(req))); });
+
   // ── Kalibrace redakce (V0.2): editorial policy (profile and prompt versions), analysis of feedback, proposals ──
   // Reads never call a model. Every mutation is an explicit click of the reader (Origin + JSON guards of the server);
   // the analysis runs in the background (202) and SSE policy_changed invalidates the overview.
