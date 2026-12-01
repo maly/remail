@@ -240,6 +240,19 @@ nebo v kontejneru: `docker compose run --rm engine node engine/src/cli.ts status
 připojit korpusy: `docker compose run --rm -v ./spike/t20/T20:/t20:ro engine node engine/src/cli.ts import-t20 --from /t20`.
 Na Linuxu musí `engine-data/` patřit uživateli s UID 1000 (`node` v obrazu).
 
+**Domácí server bez Dockeru** (od 1. 12. 2026 provozní instance; `ssh home`, kvůli rešerši přes `claude` CLI):
+
+- Repozitář `~/remail` (klon holého `~/git/remail.git`), Node 24 v `~/.local/opt/node24` (systémový Node 22 zůstává pro
+  ostatní služby), `claude` v `~/.local/bin` (přihlášení jednou: `ssh -t home ~/.local/bin/claude`, příkaz `/login`).
+- Mimo Git ručně: `.env.engine` (navíc `RESEARCH_CLAUDE_BIN=/home/martin/.local/bin/claude`), `engine/frozen/profile-V*.md`,
+  `engine/frozen/PROVENANCE.json`, `engine-data/`.
+- Služba systemd uživatele (`loginctl enable-linger` už je zapnutý): `engine/deploy/remail-engine.service` →
+  `~/.config/systemd/user/`, `systemctl --user enable --now remail-engine`, log `journalctl --user -u remail-engine -f`.
+- Přístup z desktopu tunelem `ssh -L 3100:localhost:3100 home` → `http://localhost:3100` (i OAuth „Znovu autorizovat“).
+- Aktualizace: lokálně `git push home master`, na serveru
+  `export PATH=~/.local/opt/node24/bin:$PATH; cd ~/remail && git pull && npm ci && npm --prefix engine/web ci && npm --prefix engine/web run build && systemctl --user restart remail-engine`.
+- Lokální engine už nespouštět: dvě instance nad různými daty = dvojí synchronizace, vydání i útrata.
+
 ### Příkazy CLI
 
 | Příkaz | Co dělá |

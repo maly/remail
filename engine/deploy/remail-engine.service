@@ -1,0 +1,25 @@
+# ReMail Engine as a systemd *user* service on the home server (bare metal, no Docker).
+# Install (as the service user, linger must be enabled so it starts at boot without a login):
+#   mkdir -p ~/.config/systemd/user && cp engine/deploy/remail-engine.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now remail-engine
+# Assumes the repository in ~/remail, Node >= 24 in ~/.local/opt/node24 (the system node stays untouched)
+# and the claude CLI in ~/.local/bin. The engine reads ~/remail/.env.engine itself and listens on loopback only.
+
+[Unit]
+Description=ReMail Engine
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/remail
+Environment=NODE_ENV=production
+Environment=PATH=%h/.local/opt/node24/bin:%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/.local/opt/node24/bin/node engine/src/main.ts
+# main.ts stops the scheduler, poller and workers on SIGTERM; builds can take minutes, recovery covers the rest.
+KillSignal=SIGTERM
+TimeoutStopSec=90
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=default.target

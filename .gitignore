@@ -4,6 +4,7 @@ data/
 .cache/
 spike/
 engine-data/
+engine-data.*/
 .env.engine
 .playwright-mcp
 .devdoc/
