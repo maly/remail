@@ -30,6 +30,9 @@ a později k experimentům s Jevem.
   **Korekce odkazů** (`.devdoc/ReMail_Engine_0.1_korekce_odkazy.md`, report `…_korekce_odkazy_report.md`): odkazy
   z HTML části originálu (`text/links.ts`, `edition/links.ts`) čtené při buildu, v artefaktech jen HMAC cíle a sanitizovaný
   kontext, otevření až na kliknutí po ověření proti originálu (`POST /api/links/resolve`); prompt `editor.system.v4.md`.
+- **Provoz enginu** (od 1. 12. 2026): běží na domácím serveru `home` (192.168.1.250) bez Dockeru jako služba systemd
+  uživatele, přístup z LAN (`ENGINE_LAN_HOSTS`). Postup nasazení nové verze, zařízení serveru, OAuth a migrace dat:
+  `.devdoc/ReMail_Engine_nasazeni_home.md`. Lokální instanci na desktopu nespouštět.
 - **V0.2 „Zjisti víc“** (od 26. 11. 2026): zadání `.devdoc/ReMail_V0.2_Zjisti_vic_zadani.md`, experiment
   `experiments/zjisti-vic/` (report `.devdoc/ReMail_V0.2_Zjisti_vic_report.md`), implementace `engine/src/research/`, report
   `.devdoc/ReMail_V0.2_Zjisti_vic_implementace_report.md`. Rešerše položky na kliknutí přes Claude Code headless (OAuth),
@@ -44,6 +47,13 @@ a později k experimentům s Jevem.
   odebrala. `engine/src/edition/done.ts`, migrace `schema_v8.sql`. Vyřízené položky vydání ukazuje sekce **Vyřízeno (N)**
   na konci vydání (pokyn 28. 11. 2026, jen prezentace: titulky, rozbalení původní položky, „Zrušit vyřízení“;
   `engine/web/src/components/Edition.tsx`), dřívější přepínač „Zobrazit vyřízené“ zanikl.
+- **V0.2 „Příchozí pošta“** (od 1. 12. 2026): zadání `.devdoc/ReMail_V0.2_Prichozi_posta_zadani.md`, plán `…_plan.md`, report
+  `.devdoc/ReMail_V0.2_Prichozi_posta_implementace_report.md`. Cíl: vypnout poštovního klienta. Záložka **Příchozí (N)**
+  = zprávy `pending` bez vyřízení (předmět, odesílatel, účet, stáří; maskované jako panel přihlášení, kód skrytý i před
+  Jevem), obnova přes `StatusDto.incomingRev` (jen čísla). Panel „Přihlášení a ověření“ se nesbaluje. **Vyřízeno pro jednu
+  zprávu** (`done_ops.kind = 'message'`, migrace `schema_v11.sql`) v obou místech, sekce „Vyřízeno (N)“ za 24 h. Vyřízená
+  zpráva (`HANDLED_MESSAGE_SQL` v `done.ts`: `archiving|done|partial`) nejde do snímku buildu (`build_skipped`) a publikace
+  ji označí jako zpracovanou, jen pokud je pořád vyřízená. `engine/web/src/components/Incoming.tsx`, `DoneMessages.tsx`.
 - **V0.2 „Kalibrace redakce“** (od 27. 11. 2026): zadání `.devdoc/ReMail_V0.2_Kalibrace_redakce_zadani.md`, návrh řešení
   `.devdoc/ReMail_V0.2_Kalibrace_redakce_navrh.md`. Profil a redakční prompt jsou dokumenty redakční politiky s neměnnými
   verzemi v `policy_versions` (seed z `engine/frozen/`, aktivní = nejnovější); build si verze zafixuje při startu. Analytik
@@ -104,7 +114,9 @@ jako HTML, klíče jen na serveru a nikdy v logu, data ani tajemství nepatří 
   (`setInbox` v `src/gmail.js` jen s `inboxWrite`, scope `gmail.modify`; testovací nástroj zůstává read-only). Zápisový port
   `GmailInboxPort` dostává jen služba Vyřízeno, jen na výslovné kliknutí přes API; žádný model, agent, worker ani plánovač
   (hlídá `engine/test/done.test.ts`). Stav v `done_ops`/`done_op_messages` (bez textu pošty), vrácení jen tam, kde `INBOX`
-  odebrala tato operace a zprávu nedrží jiná vyřízená položka. Testy jen nad `FakeGmail.inbox`.
+  odebrala tato operace a zprávu nedrží jiná vyřízená položka ani vyřízená zpráva. Operace je položka vydání nebo jedna
+  zpráva (V0.2 „Příchozí pošta“) – stejná fronta, obnova i pravidlo vracení. Build vyřízené zprávy přeskakuje
+  (`build_skipped`). Testy jen nad `FakeGmail.inbox`.
 - **Modely automaticky, ale jen v rozpočtu:** redaktor a segmentátor přes OpenRouter (zmrazená konfigurace v
   `engine/src/config.ts`, endpoint `deepinfra/fp8/priority` se zálohami `cohere/fp8` a `crusoe/fp8`, ZDR, kontrola politik před každým voláním) a Jev nad
   `pending` zprávami. Před každým voláním vzniká rezervace v `budget_ledger` (strop `BUDGET_CAP_USD`, 5 USD na den
@@ -224,7 +236,8 @@ jako HTML, klíče jen na serveru a nikdy v logu, data ani tajemství nepatří 
 | `engine/src/models/` `work/` | OpenRouter, politika, ceny, runner, Jev; workery Jevu a segmentace (WP4) |
 | `engine/src/edition/`, `scheduler.ts` | build, validace, assembler, publikace, dotazy, zpětná vazba, K návratu (`saved.ts`, migrace `schema_v2.sql`), odkazy z HTML (`links.ts`: klíč HMAC, čtení originálů, ověřené otevření), diagnostika; plánovač (WP5) |
 | `engine/src/text/unsubscribe.ts`, `engine/src/edition/unsubscribe.ts` | V0.2 „Odhlášení newsletteru“: detekce odhlašovacího odkazu, záznam (HMAC), nabídka a ověřený cíl; migrace `schema_v10.sql` |
-| `engine/src/edition/done.ts` | V0.2 „Vyřízeno“: archivace zdrojů položky (odebrání `INBOX`), dokončení, vrácení, obnova po pádu; migrace `schema_v8.sql` |
+| `engine/src/edition/done.ts` | V0.2 „Vyřízeno“: archivace zdrojů položky (odebrání `INBOX`), dokončení, vrácení, obnova po pádu; migrace `schema_v8.sql`; V0.2 „Příchozí pošta“: vyřízení jedné zprávy, `HANDLED_MESSAGE_SQL`, migrace `schema_v11.sql` (`done_ops.kind`, `build_skipped`) |
+| `engine/web/src/components/Incoming.tsx`, `DoneMessages.tsx` | V0.2 „Příchozí pošta“: záložka Příchozí, vyřízení zprávy a sekce Vyřízeno (N); API `GET /api/incoming`, `GET /api/done-messages`, `POST`/`DELETE /api/done-message/:account/:gmailId` |
 | `engine/src/policy/` | V0.2 „Kalibrace redakce“: `store.ts` (verze politiky: seed z `frozen/`, aktivní verze, štítky, zafixování buildem, dohledání verze starého vydání podle SHA), `diff.ts` (řádkový LCS), `input.ts` (vstup a tělo požadavku analytika, prompt `calibrate.system.v1.md`, schéma výstupu), `service.ts` (analýza na pozadí, validace návrhů, životní cyklus zpětné vazby, rozhodnutí, `apply`, `revert`, přehled); migrace `schema_v9.sql` |
 | `engine/src/explain/` | V0.2 „Vysvětli“: `input.ts` (vstup a tělo požadavku, prompt `explain.system.v2.md`), `service.ts` (uložení, připojení k běžícímu volání, obnova, úklid); migrace `schema_v7.sql` |
 | `engine/src/research/` | V0.2 „Zjisti víc“: `agent.ts` (argumenty a proces `claude -p`, prostředí, parser streamu), `input.ts` (vstup z položky), `sanitize.ts`, `budget.ts` (rešeršní rozpočet), `service.ts` (fronta, souběh, zrušení, opakování, obnova, mazání), prompt `research.system.v1.md`; migrace `schema_v6.sql` |
