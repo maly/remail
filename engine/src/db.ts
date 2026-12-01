@@ -25,6 +25,7 @@ const MIGRATIONS: readonly Migration[] = [
   { version: 8, sql: () => readFileSync(new URL('./schema_v8.sql', import.meta.url), 'utf8') },
   { version: 9, sql: () => readFileSync(new URL('./schema_v9.sql', import.meta.url), 'utf8'), rebuild: true },
   { version: 10, sql: () => readFileSync(new URL('./schema_v10.sql', import.meta.url), 'utf8') },
+  { version: 11, sql: () => readFileSync(new URL('./schema_v11.sql', import.meta.url), 'utf8'), rebuild: true },
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;

@@ -31,17 +31,17 @@ function insertMessage(db: EngineDb, account: string, state: string) {
   );
 }
 
-test('migration creates schema v10 with WAL, FULL sync and foreign keys', (t) => {
+test('migration creates schema v11 with WAL, FULL sync and foreign keys', (t) => {
   const db = open(t);
-  assert.equal(SCHEMA_VERSION, 10);
-  assert.equal(db.schemaVersion, 10);
+  assert.equal(SCHEMA_VERSION, 11);
+  assert.equal(db.schemaVersion, 11);
   assert.equal(db.get<{ journal_mode: string }>('PRAGMA journal_mode')?.journal_mode, 'wal');
   assert.equal(db.get<{ synchronous: number }>('PRAGMA synchronous')?.synchronous, 2);
   assert.equal(db.get<{ foreign_keys: number }>('PRAGMA foreign_keys')?.foreign_keys, 1);
   const tables = db.all<{ name: string; strict: number }>(
     "SELECT name, strict FROM pragma_table_list WHERE schema = 'main' AND name NOT LIKE 'sqlite_%' ORDER BY name");
   assert.deepEqual(tables.map((r) => r.name), [
-    'accounts', 'bootstrap', 'bootstrap_marks', 'budget_ledger', 'build_accounts', 'build_messages', 'builds',
+    'accounts', 'bootstrap', 'bootstrap_marks', 'budget_ledger', 'build_accounts', 'build_messages', 'build_skipped', 'builds',
     'calibration_proposal_feedback', 'calibration_proposals', 'calibration_runs', 'calibration_verdicts', 'done_op_messages', 'done_ops',
     'explanations', 'feedback', 'item_numbers', 'jev_results', 'message_content', 'message_unsubscribe', 'messages', 'meta', 'model_calls',
     'policy_version_proposals', 'policy_versions', 'reruns', 'research', 'research_ledger',
@@ -56,7 +56,7 @@ test('reopening is idempotent and a newer schema is refused', (t) => {
   setMeta(a, 'probe', { x: 1 });
   a.close();
   const b = openDb(path);
-  assert.equal(b.schemaVersion, 10);
+  assert.equal(b.schemaVersion, 11);
   assert.deepEqual(getMeta(b, 'probe'), { x: 1 });
   b.run("UPDATE meta SET value = '99' WHERE key = 'schema_version'");
   b.close();
@@ -172,7 +172,7 @@ test('migration v6 → v7 rebuilds budget_ledger and model_calls with the explai
 
   const db = openDb(path);
   try {
-    assert.equal(db.schemaVersion, 10);
+    assert.equal(db.schemaVersion, 11);
     assert.equal(db.get<{ foreign_keys: number }>('PRAGMA foreign_keys')?.foreign_keys, 1);
     assert.deepEqual({ ...db.get<object>('SELECT id, kind, reserved_micro, actual_micro, status, cost_source FROM budget_ledger') },
       { id: 7, kind: 'editor', reserved_micro: 900, actual_micro: 120, status: 'settled', cost_source: 'billed' });
@@ -188,6 +188,40 @@ test('migration v6 → v7 rebuilds budget_ledger and model_calls with the explai
     const idx = db.all<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'index' AND name IN ('budget_day', 'calls_kind_time') ORDER BY name");
     assert.deepEqual(idx.map((r) => r.name), ['budget_day', 'calls_kind_time']);
     assert.equal(db.get<{ n: number }>("SELECT count(*) AS n FROM sqlite_master WHERE sql LIKE '%_v7%'")!.n, 0);
+  } finally {
+    db.close();
+  }
+});
+
+test('migration v10 → v11: done_ops gain kind (item | message), item rows keep their ids and messages', (t) => {
+  const path = join(tempDir(t), 'engine.db');
+  const raw = new DatabaseSync(path);
+  raw.exec('PRAGMA foreign_keys = ON');
+  for (const f of ['schema.sql', ...[2, 3, 4, 5, 6, 7, 8, 9, 10].map((v) => `schema_v${v}.sql`)]) {
+    raw.exec(readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8'));
+  }
+  raw.exec("INSERT INTO meta (key, value) VALUES ('schema_version', '10')");
+  raw.exec(`INSERT INTO builds (id, trigger, status, phase, boot_id, started_at, deadline_at) VALUES (3, 'adhoc', 'published', 'done', 'b', 0, 1)`);
+  raw.exec(`INSERT INTO done_ops (id, build_id, item_id, status, created_at, updated_at) VALUES (5, 3, 'potrebuje.1', 'done', 1, 2)`);
+  raw.exec(`INSERT INTO done_op_messages (op_id, ref, account, gmail_id, had_inbox, archive, updated_at) VALUES (5, '#1', 'a@x', 'g1', 1, 'removed', 2)`);
+  raw.close();
+
+  const db = openDb(path);
+  try {
+    assert.equal(db.schemaVersion, 11);
+    assert.deepEqual({ ...db.get<object>('SELECT id, kind, build_id, item_id, account, gmail_id, status FROM done_ops') },
+      { id: 5, kind: 'item', build_id: 3, item_id: 'potrebuje.1', account: null, gmail_id: null, status: 'done' });
+    assert.equal(db.get<{ n: number }>('SELECT count(*) AS n FROM done_op_messages WHERE op_id = 5')!.n, 1);
+    assert.equal(db.all('PRAGMA foreign_key_check').length, 0);
+    // A message operation names its message and nothing of an item; an item operation the other way round.
+    db.run("INSERT INTO done_ops (kind, account, gmail_id, status, created_at, updated_at) VALUES ('message', 'a@x', 'g2', 'done', 1, 1)");
+    assert.throws(() => db.run("INSERT INTO done_ops (kind, status, created_at, updated_at) VALUES ('message', 'done', 1, 1)"), /CHECK/);
+    assert.throws(() => db.run("INSERT INTO done_ops (kind, build_id, item_id, account, gmail_id, status, created_at, updated_at) VALUES ('item', 3, 'x.1', 'a@x', 'g3', 'done', 1, 1)"), /CHECK/);
+    // At most one active operation per message and per item.
+    assert.throws(() => db.run("INSERT INTO done_ops (kind, account, gmail_id, status, created_at, updated_at) VALUES ('message', 'a@x', 'g2', 'partial', 1, 1)"), /UNIQUE/);
+    db.run("INSERT INTO done_ops (kind, account, gmail_id, status, created_at, updated_at) VALUES ('message', 'a@x', 'g1', 'done', 1, 1)");
+    assert.throws(() => db.run("INSERT INTO done_ops (kind, build_id, item_id, status, created_at, updated_at) VALUES ('item', 3, 'potrebuje.1', 'archiving', 1, 1)"), /UNIQUE/);
+    assert.equal(db.get<{ n: number }>("SELECT count(*) AS n FROM sqlite_master WHERE sql LIKE '%_v11%'")!.n, 0);
   } finally {
     db.close();
   }

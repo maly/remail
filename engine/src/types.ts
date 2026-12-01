@@ -195,11 +195,25 @@ export interface StatusDto { serverNow: Ms;
   activeBuild: { id: number; phase: BuildPhase; startedAt: Ms; deadlineAt: Ms } | null;
   lastFailure: { buildId: number; reason: FailReason; at: Ms; retryAt: Ms | null } | null;   // retryAt: automatic repeat
   budget: BudgetDto; nextSlot: { utc: Ms; label: string }; jevEnabled: boolean;
-  research?: ResearchStatusDto }                                           // V0.2 "Zjisti víc" (absent = not composed)
+  research?: ResearchStatusDto;                                           // V0.2 "Zjisti víc" (absent = not composed)
+  incomingRev: string }                     // V0.2 "Příchozí pošta": numbers only; changes when the incoming list or handled messages change
 export interface EditionQueries { status(): StatusDto; list(): EditionListItem[];
   view(id: number): EditionView;                                           // EngineError not_found | expired
   sources(id: number): SourceRow[]; source(id: number, ref: string): SourceDetailDto;
-  authMessages(): AuthMessageDto[]; authDetail(account: string, gmailId: string): AuthDetailDto }
+  authMessages(): AuthMessageDto[]; authDetail(account: string, gmailId: string): AuthDetailDto;
+  incoming(): IncomingDto;                                                 // V0.2 "Příchozí pošta": pending, not handled
+  doneMessages(): DoneMessageDto[] }                                       // handled single messages of the last AUTH_WINDOW_H
+// V0.2 "Příchozí pošta": messages that arrived and are in no edition yet. Subject and sender masked like AuthMessageDto.
+export interface IncomingItemDto { account: string; gmailId: string; receivedAt: Ms; from: string; subject: string;
+  auth: boolean; content: 'ok' | 'retrying' | 'failed' }
+export interface IncomingDto { total: number; items: IncomingItemDto[] }   // newest first, at most 200 items
+// A single handled message (done_ops.kind = 'message'), with the state of its one Gmail row.
+export interface DoneMessageDto { account: string; gmailId: string; receivedAt: Ms; from: string; subject: string; auth: boolean;
+  status: DoneStatus; createdAt: Ms; updatedAt: Ms; archive: DoneArchive; restore: DoneRestore | null; error: string | null;
+  errorCode: DoneSourceDto['errorCode'] }
+// State of a message operation without mail text (the service); queries add subject and sender.
+export interface DoneMessageState { account: string; gmailId: string; status: DoneStatus; createdAt: Ms; updatedAt: Ms;
+  archive: DoneArchive; restore: DoneRestore | null; error: string | null; errorCode: DoneSourceDto['errorCode'] }
 // "Uloženo na později" (formerly "K návratu"): saved editorial items, identity (editionId, itemId); content comes from the edition's immutable artifacts
 // and stays available after the edition itself expired.
 // Opening a link whose target is not stored: the original is read from Gmail again and the target is verified by HMAC.
@@ -252,6 +266,10 @@ export interface DoneService {
   // Reverts the operation: INBOX back only where this operation removed it and no other handled item still covers the
   // message. Repeating it retries failed restores; an item that is not handled returns status 'undone'.
   undo(editionId: number, itemId: string): Promise<DoneStateDto>;
+  // V0.2 "Příchozí pošta": the same for one message (any state; 404 when the engine does not know it).
+  markMessage(account: string, gmailId: string): Promise<DoneMessageState>;
+  undoMessage(account: string, gmailId: string): Promise<DoneMessageState>;
+  listMessages(since: Ms): DoneMessageState[];                             // operations not undone, created since, newest first
 }
 
 // ── V0.2 "Zjisti víc": research of an editorial item by an isolated agent (Claude Code headless) ──

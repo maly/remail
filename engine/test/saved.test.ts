@@ -178,8 +178,8 @@ test('migration v1 → v5 keeps existing data and state', (t) => {
   raw.close();
   const db = openDb(path);
   try {
-    assert.equal(SCHEMA_VERSION, 10);
-    assert.equal(db.schemaVersion, 10);
+    assert.equal(SCHEMA_VERSION, 11);
+    assert.equal(db.schemaVersion, 11);
     assert.deepEqual({ ...db.get<object>('SELECT account, history_id, status FROM accounts') }, { account: 'a@example.test', history_id: '42', status: 'ok' });
     assert.equal(db.get<{ value: string }>("SELECT value FROM meta WHERE key = 'probe'")!.value, '{"x":1}');
     assert.equal(db.get<{ n: number }>('SELECT count(*) AS n FROM saved_items')!.n, 0);
