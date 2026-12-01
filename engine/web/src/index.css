@@ -2,18 +2,20 @@
 
 /* ── K3/4 tokens, verbatim (prevzeti_ui_bootstrap.md A.3) ── */
 :root {
-  --ink: #202422;
-  --muted: #6a716c;
-  --line: #d8dcd5;
-  --paper: #f7f8f4;
+  /* "Modrotisk" (pokyn 29. 11. 2026): white sheet, blue-black ink, one ultramarine for interaction, vermilion for alerts. */
+  --ink: #10131a;
+  --muted: #5d6577;
+  --line: #dde1ea;
+  --paper: #ffffff;
   --white: #fff;
-  --accent: #285946;
-  --accent-hover: #1d4435; /* prototype v5 .primary:hover */
-  --soft: #eaf0e9;
-  --warn: #a14c24;
-  --detail: #333; /* K3/4 has it untokenised in `.item details p` */
-  --shadow: rgba(0, 0, 0, .08);
-  --mark: #f3e7b4;
+  --sunk: #f3f5f9; /* recessed blocks inside a sheet (pre, diff, decided cards) */
+  --accent: #2341c9;
+  --accent-hover: #1a2f96;
+  --soft: #e9edfb;
+  --warn: #c8321b;
+  --detail: #2b303b;
+  --shadow: rgba(16, 19, 26, .09);
+  --mark: #fff1a8;
   --font: system-ui, -apple-system, "Segoe UI", sans-serif;
   --serif: Georgia, "Times New Roman", serif;
   --mono: ui-monospace, Consolas, monospace;
@@ -41,19 +43,20 @@
 /* ── Dark mode: DOCUMENTED DEVIATION from K3/4 (the reference has none). Same structure, inverted tokens. ── */
 @media (prefers-color-scheme: dark) {
   :root {
-    --ink: #e3e7e1;
-    --muted: #9aa39c;
-    --line: #343b37;
-    --paper: #151917;
-    --white: #1d2220;
-    --accent: #84c2a3;
-    --accent-hover: #a3d6bc;
-    --soft: #22332b;
-    --warn: #e39066;
-    --detail: #c8cec9;
-    --shadow: rgba(0, 0, 0, .45);
-    --mark: #4d4422;
-    --primary-foreground: #10201a;
+    --ink: #e6e9f0;
+    --muted: #8e97a8;
+    --line: #2a3140;
+    --paper: #0d1017;
+    --white: #151a24;
+    --sunk: #0f131b;
+    --accent: #8ea2ff;
+    --accent-hover: #b3c0ff;
+    --soft: #1b2340;
+    --warn: #ff8a6b;
+    --detail: #c9cfdb;
+    --shadow: rgba(0, 0, 0, .5);
+    --mark: #4a4216;
+    --primary-foreground: #0b1030;
     color-scheme: dark;
   }
 }
@@ -93,7 +96,8 @@
   html { scrollbar-gutter: stable; }
   html.scroll-locked { overflow: hidden; }
   * { box-sizing: border-box; border-color: var(--line); }
-  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 var(--font); }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 var(--font); caret-color: var(--accent); }
+  ::selection { background: color-mix(in srgb, var(--accent) 24%, transparent); color: var(--ink); }
   a { color: var(--accent); }
   button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; padding: 0; }
   button:disabled { cursor: default; }
@@ -149,7 +153,7 @@
   .fb button { border: 1px solid var(--line); border-radius: 3px; padding: 1px 7px; background: var(--white); color: var(--ink); }
   .fb button.on { background: var(--soft); border-color: var(--accent); }
 
-  .panel-pre { white-space: pre-wrap; word-break: break-word; font: 13px/1.5 var(--mono); background: var(--paper); padding: 12px; margin: 14px 0 0; }
+  .panel-pre { white-space: pre-wrap; word-break: break-word; font: 13px/1.5 var(--mono); background: var(--sunk); padding: 12px; margin: 14px 0 0; }
   .panel-pre mark { background: var(--mark); color: inherit; }
 
   table.list { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -224,7 +228,7 @@
 
   .boot { border: 1px solid var(--line); border-left: 3px solid var(--warn); background: var(--white); padding: 14px 16px; margin: 0 0 22px; font-size: 13px; }
   .boot h2 { font: normal 21px/1.25 var(--serif); margin: 0 0 6px; }
-  .boot pre { white-space: pre-wrap; word-break: break-word; font: 12px/1.45 var(--mono); background: var(--paper); padding: 10px; max-height: 260px; overflow: auto; }
+  .boot pre { white-space: pre-wrap; word-break: break-word; font: 12px/1.45 var(--mono); background: var(--sunk); padding: 10px; max-height: 260px; overflow: auto; }
   .boot input { border: 1px solid var(--line); background: var(--white); color: var(--ink); border-radius: 5px; padding: 5px 8px; }
 
   .empty-state { padding: 40px 0; color: var(--muted); }
@@ -365,7 +369,7 @@
   .done-btn:focus-visible, .done-title:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
   .item.is-done { opacity: .62; }
   .done-state { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin: 0 0 8px; padding: 6px 10px;
-    border-left: 3px solid var(--line); background: var(--paper); font-size: 13px; color: var(--muted); }
+    border-left: 3px solid var(--line); background: var(--sunk); font-size: 13px; color: var(--muted); }
   .done-state.warn { display: block; border-left-color: var(--warn); color: var(--ink); }
   .done-state ul { margin: 6px 0; padding-left: 18px; overflow-wrap: anywhere; }
   .done-state .link-btn { border: 0; background: none; padding: 0; color: var(--accent); text-decoration: underline; font-size: 13px; }
@@ -405,7 +409,7 @@
   .pol-cards { display: grid; gap: 14px; }
   .pol-card { border: 1px solid var(--line); border-left: 3px solid var(--line); background: var(--white); padding: 12px 14px 14px; scroll-margin-top: 16px; }
   .pol-card.accepted { border-left-color: var(--accent); }
-  .pol-card.decided { background: var(--paper); }
+  .pol-card.decided { background: var(--sunk); }
   .pol-card.flash, .pol-fb.flash { background: var(--soft); }
   .pol-card h3 { font: normal 20px/1.25 var(--serif); margin: 4px 0 6px; }
   .pol-card-head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; justify-content: space-between; }
@@ -421,10 +425,10 @@
   .pol-card-head .eyebrow { font-size: 11px; letter-spacing: 1.2px; }
   .pol-base { margin: -4px 0 8px; font-size: 12px; }
   .pol-refs { margin: 0 0 8px; }
-  .pol-note { margin: 0 0 8px; font-size: 13px; padding: 6px 10px; border-left: 3px solid var(--line); background: var(--paper); }
+  .pol-note { margin: 0 0 8px; font-size: 13px; padding: 6px 10px; border-left: 3px solid var(--line); background: var(--sunk); }
   .pol-note.warn { border-left-color: var(--warn); }
 
-  .pol-diff { margin: 8px 0; border: 1px solid var(--line); background: var(--paper); padding: 8px 10px; }
+  .pol-diff { margin: 8px 0; border: 1px solid var(--line); background: var(--sunk); padding: 8px 10px; }
   .pol-diff-legend { font-size: 11px; color: var(--muted); margin-bottom: 4px; display: flex; gap: 8px; }
   .pol-diff-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.6; }
   .pol-diff del, .pol-lines del { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--ink);
@@ -436,7 +440,7 @@
   .pol-dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 8px 0 0; font-size: 13px; }
   .pol-dl dt { color: var(--muted); }
   .pol-dl dd { margin: 0; overflow-wrap: anywhere; }
-  .pol-problems { margin: 10px 0 0; padding: 6px 10px 6px 26px; border-left: 3px solid var(--warn); background: var(--paper); font-size: 13px;
+  .pol-problems { margin: 10px 0 0; padding: 6px 10px 6px 26px; border-left: 3px solid var(--warn); background: var(--sunk); font-size: 13px;
     list-style: disc; color: var(--ink); }
   .pol-actions { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-top: 10px; }
   .pol-actions .primary, .pol-actions .secondary { font-size: 13px; padding-top: 5px; padding-bottom: 5px; }
@@ -459,7 +463,7 @@
   .pol-fb, .pol-run, .pol-version { padding: 12px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 16px; }
   .pol-fb-subject { margin: 4px 0; font-weight: 600; overflow-wrap: anywhere; }
   .pol-comment { margin: 4px 0 6px; padding: 4px 10px; border-left: 3px solid var(--line); color: var(--detail); white-space: pre-wrap; overflow-wrap: anywhere; }
-  .pol-verdict { margin: 6px 0 0; padding: 6px 10px; background: var(--paper); border-left: 3px solid var(--accent); font-size: 13px; }
+  .pol-verdict { margin: 6px 0 0; padding: 6px 10px; background: var(--sunk); border-left: 3px solid var(--accent); font-size: 13px; }
   .pol-verdict.no_change { border-left-color: var(--muted); }
   .pol-fb .pol-refs { margin: 6px 0 0; }
 
@@ -478,7 +482,7 @@
   .pol-version.active strong { color: var(--accent); }
   .pol-version .pol-actions { margin-top: 6px; }
 
-  .pol-lines { margin-top: 8px; border: 1px solid var(--line); background: var(--paper); font: 12px/1.5 var(--mono); max-height: 480px; overflow: auto; }
+  .pol-lines { margin-top: 8px; border: 1px solid var(--line); background: var(--sunk); font: 12px/1.5 var(--mono); max-height: 480px; overflow: auto; }
   .pol-lines > .meta { padding: 8px 10px; margin: 0; font-family: var(--font); }
   .pol-line { display: flex; gap: 6px; padding: 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
   .pol-line-sign { flex: none; width: 1ch; color: var(--muted); user-select: none; }

@@ -2,17 +2,17 @@
 name: ReMail
 description: Redakční titulní stránka osobní pošty – vydání a redakční nástroje na jednom stole.
 colors:
-  editorial-green: "#285946"
-  editorial-green-deep: "#1d4435"
-  sage-wash: "#eaf0e9"
-  rust-alert: "#a14c24"
-  press-ink: "#202422"
-  detail-graphite: "#333333"
-  margin-grey: "#6a716c"
-  rule-grey: "#d8dcd5"
-  newsprint: "#f7f8f4"
+  ultramarine: "#2341c9"
+  ultramarine-deep: "#1a2f96"
+  blue-wash: "#e9edfb"
+  vermilion-alert: "#c8321b"
+  press-ink: "#10131a"
+  detail-graphite: "#2b303b"
+  margin-grey: "#5d6577"
+  rule-grey: "#dde1ea"
   sheet-white: "#ffffff"
-  highlighter: "#f3e7b4"
+  sunk-grey: "#f3f5f9"
+  highlighter: "#fff1a8"
 typography:
   display:
     fontFamily: "Georgia, \"Times New Roman\", serif"
@@ -61,35 +61,35 @@ spacing:
   xl: "34px"
 components:
   button-primary:
-    backgroundColor: "{colors.editorial-green}"
+    backgroundColor: "{colors.ultramarine}"
     textColor: "{colors.sheet-white}"
     rounded: "{rounded.md}"
     padding: "7px 13px"
   button-primary-hover:
-    backgroundColor: "{colors.editorial-green-deep}"
+    backgroundColor: "{colors.ultramarine-deep}"
   button-secondary:
     backgroundColor: "{colors.sheet-white}"
     textColor: "{colors.press-ink}"
     rounded: "{rounded.md}"
     padding: "6px 12px"
   button-danger:
-    backgroundColor: "{colors.rust-alert}"
+    backgroundColor: "{colors.vermilion-alert}"
     textColor: "{colors.sheet-white}"
     rounded: "{rounded.md}"
     padding: "7px 13px"
   item-action:
     backgroundColor: "{colors.sheet-white}"
-    textColor: "{colors.editorial-green}"
+    textColor: "{colors.ultramarine}"
     rounded: "{rounded.sm}"
     padding: "1px 8px"
     typography: "{typography.meta}"
   chip-source:
     backgroundColor: "{colors.sheet-white}"
-    textColor: "{colors.editorial-green}"
+    textColor: "{colors.ultramarine}"
     rounded: "{rounded.sm}"
     padding: "1px 6px"
   live-bar:
-    backgroundColor: "{colors.sage-wash}"
+    backgroundColor: "{colors.blue-wash}"
     textColor: "{colors.press-ink}"
     padding: "11px 14px"
   input-text:
@@ -115,45 +115,50 @@ zdroje, korekce, rešerše, vysvětlení, kalibrace. Nástroje jsou vidět a jso
 teprve potom zasahuje.
 
 Stránka je papírová a plochá. Struktura vzniká linkami a typografií, ne kartami a stíny. Barva nese stav, ne výzdobu:
-jedna zelená pro odkazy, akce a „v pořádku“, jedna rezavá pro varování a chyby. Hustota je novinová – úzké mezery mezi
+jeden ultramarín pro odkazy, akce a „v pořádku“, jedna rumělková pro varování a chyby. Hustota je novinová – úzké mezery mezi
 řádky metadat, velkorysé mezery mezi rubrikami.
 
 Současná podoba vychází z referenčního vydání K3/4 a je výchozím bodem, ne zakonzervovanou identitou (viz PRODUCT.md).
 Redesign je přípustný, pokud zachová paradigma titulní stránky.
 
 **Key Characteristics:**
-- Papír (`newsprint`) jako plocha, bílý list (`sheet-white`) jen pro vyvýšené prvky a ovládání.
+- Bílý list jako plocha i ovládání, zapuštěná šedá (`--sunk`) jen pro vnořené bloky.
 - Serif pro to, co se čte jako zpráva (titulek vydání, titulky položek, nadpisy dialogů); sans pro vše ostatní.
 - Linky jako hlavní stavební prvek: 2px inkoust pod mastheadem, 1px inkoust pod rubrikou, 1px šedá mezi položkami.
-- Levý barevný pruh 3px jako univerzální značka stavu (zelená = informace/živé, rezavá = varování, šedá = neutrální).
+- Levý barevný pruh 3px jako univerzální značka stavu (modrá = informace/živé, rumělková = varování, šedá = neutrální).
 - Jediný akcent; žádné gradienty, ikonové sady ani ilustrace.
 
 ## Colors
 
-Tlumená, téměř monochromní paleta papíru a inkoustu s jedním lesnicky zeleným akcentem a jednou rezavou výstrahou.
+**Modrotisk** (pokyn uživatele 29. 11. 2026, nahrazuje původní šedomodrý papír se modrým akcentem, který působil jako
+generická „AI béžová“): čistě bílý list, modročerný inkoust, jediný sytý ultramarín pro interakci a jedna rumělková výstraha.
+Chladné a ostré jako tištěný deník, žádný teplý podtón.
 
 ### Primary
-- **Redakční zeleň** (#285946): odkazy, aktivní záložka, primární tlačítko („Vydat teď“), tečka synchronizované schránky,
-  horní pruh autentizační karty, hotové fáze buildu. Hover primárního tlačítka **Hluboká redakční zeleň** (#1d4435).
-- **Šalvějový nádech** (#eaf0e9): tónová plocha pro „živé“ a vybrané – pruh stavu, zvýraznění položky po skoku
+- **Ultramarín** (#2341c9): odkazy, aktivní záložka, primární tlačítko („Vydat teď“), tečka synchronizované schránky,
+  horní pruh autentizační karty, hotové fáze buildu, kurzor a výběr textu. Hover primárního tlačítka **Hluboký ultramarín** (#1a2f96).
+- **Modrý nádech** (#e9edfb): tónová plocha pro „živé“ a vybrané – pruh stavu, zvýraznění položky po skoku
   (`flash`), zvolené tlačítko zpětné vazby, aktuální vydání v navigaci, otázka rešerše, blok vysvětlení.
 
 ### Secondary
-- **Rezavá výstraha** (#a14c24): neúplné vydání, vypršelá autorizace, selhaná rešerše, smazání (`primary.danger`),
+- **Rumělková výstraha** (#c8321b): neúplné vydání, vypršelá autorizace, selhaná rešerše, smazání (`primary.danger`),
   odebraný text v diffu kalibrace. Nikdy dekorativně.
 
 ### Neutral
-- **Tiskařská čerň** (#202422): text, silné linky mastheadu a rubrik.
-- **Grafit detailu** (#333333): rozbalený detail položky a text vysvětlení – o stupeň tišší než hlavní text.
-- **Šedá okraje** (#6a716c): metadata, eyebrow, neaktivní záložky, popisky, „nepoužito“.
-- **Šedá linka** (#d8dcd5): linky mezi položkami, rámečky ovládání, výchozí levý pruh.
-- **Novinový papír** (#f7f8f4): pozadí stránky, vnořené bloky (`panel-pre`, stav vyřízení, diff).
-- **Bílý list** (#ffffff): plochy, které se zvedají z papíru – tlačítka, čipy, karty, panel, dialog.
-- **Zvýrazňovač** (#f3e7b4): jen `<mark>` citovaného úseku ve zdrojové zprávě.
+- **Modročerný inkoust** (#10131a): text, silné linky mastheadu a rubrik.
+- **Grafit detailu** (#2b303b): rozbalený detail položky a text vysvětlení – o stupeň tišší než hlavní text.
+- **Šedá okraje** (#5d6577): metadata, eyebrow, neaktivní záložky, popisky, „nepoužito“.
+- **Šedá linka** (#dde1ea): linky mezi položkami, rámečky ovládání, výchozí levý pruh.
+- **Bílý list** (#ffffff, `--paper` i `--white`): pozadí stránky i plochy ovládání – tlačítka, čipy, karty, panel, dialog.
+- **Zapuštěná šedá** (#f3f5f9, `--sunk`): vnořené bloky uvnitř listu (`panel-pre`, stav vyřízení, diff, rozhodnuté karty).
+- **Zvýrazňovač** (#fff1a8): jen `<mark>` citovaného úseku ve zdrojové zprávě.
+
+Tmavé schéma: papír #0d1017, plochy #151a24, zapuštěné #0f131b, text #e6e9f0, šedá #8e97a8, linka #2a3140,
+akcent #8ea2ff (hover #b3c0ff), nádech #1b2340, výstraha #ff8a6b, zvýrazňovač #4a4216.
 
 ### Named Rules
-**The Status-Only Color Rule.** Barva smí nést jen stav nebo interaktivitu. Zelená = odkaz, akce, v pořádku, vybrané;
-rezavá = problém. Nový prvek, který potřebuje „trochu barvy“ bez významu, ji nedostane.
+**The Status-Only Color Rule.** Barva smí nést jen stav nebo interaktivitu. Modrá = odkaz, akce, v pořádku, vybrané;
+rumělková = problém. Nový prvek, který potřebuje „trochu barvy“ bez významu, ji nedostane.
 
 **The Left Rule.** Stav bloku se ohlašuje levým pruhem 3px (`.live`, `.notice`, `.boot`, `.explain-block`, `.pol-card`,
 `.done-state`, toast). Nový stavový blok použije tentýž pruh, ne ikonu ani barevné pozadí přes celou plochu.
@@ -171,7 +176,7 @@ tvoří přes `color-mix()` z tokenů, aby fungovaly v obou schématech. Žádn�
 Žádné externí fonty – CSP enginu je nepovoluje.
 
 ### Hierarchy
-- **Brand** (760, 24px, letter-spacing −1.5px): logotyp „Re“ tučně, „Mail“ 450 zeleně. Jen v mastheadu.
+- **Brand** (760, 24px, letter-spacing −1.5px): logotyp „Re“ tučně, „Mail“ 450 modře. Jen v mastheadu.
 - **Display** (serif 400, 40px / 1.1, −1.2px; na mobilu 32px): titulek vydání („Sobota 28. listopadu · ranní vydání“).
 - **Headline** (sans 700, 20px, −0.4px): název rubriky nad linkou z inkoustu; také titulek nastavení.
 - **Title** (serif 400, 21px / 1.25): titulek položky, nadpis dialogu, panelu inicializace; 20px v kartě kalibrace;
@@ -210,7 +215,7 @@ má neviditelnou cílovou plochu rozšířenou o 12px. Akce položek se pro doty
 
 ## Elevation & Depth
 
-Stránka je plochá. Hloubka v obsahu vzniká linkami, tónovou plochou (šalvěj, papír vs. bílý list) a levým pruhem.
+Stránka je plochá. Hloubka v obsahu vzniká linkami, tónovou plochou (modrý nádech, papír vs. bílý list) a levým pruhem.
 Stín se dnes objevuje jen u vrstev nad stránkou. Jde o popis současného stavu, ne o zákaz – rozhodnutí je otevřené.
 
 ### Shadow Vocabulary
@@ -224,24 +229,24 @@ Stín se dnes objevuje jen u vrstev nad stránkou. Jde o popis současného stav
 
 Téměř ostré tvary. Čipy, akce položek a filtry 3px, tlačítka, pole a textarea 5px, větší plochy 8px (rezervováno).
 Karty, panel, dialog a stavové bloky mají rohy ostré (0) – drží je linka a pruh, ne zaoblení. Kruh jen pro stavovou
-tečku 7px a spinner. Rámečky 1px šedá linka; na hover přejdou do zelené.
+tečku 7px a spinner. Rámečky 1px šedá linka; na hover přejdou do modré.
 
 ## Components
 
 ### Buttons
 - **Shape:** mírně zaoblené (5px).
-- **Primary:** zelená plocha, bílý text 650, padding 7px × 13px; hover hlubší zeleň; disabled opacity .55.
+- **Primary:** modrá plocha, bílý text 650, padding 7px × 13px; hover hlubší zeleň; disabled opacity .55.
   Na obrazovce je jedno – ve vydání „Vydat teď“, v nastavení „Aplikovat přijaté“ (bez otevřených návrhů „Analyzovat
   zpětnou vazbu“). Akce na kartách („Přijmout“, „Upravit“) jsou sekundární.
-- **Secondary:** bílý list, rámeček šedá linka, padding 6px × 12px; hover rámeček zelený.
-- **Danger:** primární tvar v rezavé (jen nevratné kroky kalibrace).
-- **Link button:** zelený text 650 12–13px, hover podtržení (navigace vydání, „Znovu autorizovat“).
-- **Focus:** všude `outline: 2px solid` zelená s odsazením 1–2px.
+- **Secondary:** bílý list, rámeček šedá linka, padding 6px × 12px; hover rámeček modrý.
+- **Danger:** primární tvar v rumělkové (jen nevratné kroky kalibrace).
+- **Link button:** modrý text 650 12–13px, hover podtržení (navigace vydání, „Znovu autorizovat“).
+- **Focus:** všude `outline: 2px solid` modrá s odsazením 1–2px.
 
 ### Item actions (signature)
 Řádek pod textem položky: „Zdroje:“ s čipy `#n`, číslo položky (kopíruje se klikem), odkazy z originálu,
 „Zjisti víc“, „Vyřízeno“ a vpravo zpětná vazba (Podhodnoceno / Nadhodnoceno / Faktická chyba). Všechny akce jsou
-drobné rámečkové štítky (12px, 3px, padding 1px × 7–8px) na bílém listu; aktivní stav = šalvěj + zelený rámeček.
+drobné rámečkové štítky (12px, 3px, padding 1px × 7–8px) na bílém listu; aktivní stav = modrý nádech + modrý rámeček.
 Nad řádkem je tichý řádek „Vysvětlit pojmy“ / „Zeptat se k položce…“ (tečkovaně podtržené odkazy). Na mobilu se řádek
 zalamuje, štítky se nezvětšují.
 
@@ -249,40 +254,40 @@ zalamuje, štítky se nezvětšují.
 zvětšovat ani zvýrazňovat. Titulek a text položky vždy vedou.
 
 ### Chips
-- **Zdroj (`#2`, `#5.2`):** bílý list, rámeček šedá linka, zelený text, 3px; hover zelený rámeček; otevře zdroj v panelu
+- **Zdroj (`#2`, `#5.2`):** bílý list, rámeček šedá linka, modrý text, 3px; hover modrý rámeček; otevře zdroj v panelu
   se zvýrazněným úsekem.
-- **Badge kalibrace:** 11px 650 šedá; přijato/použito = šalvěj + zelený rámeček; varování = rezavý rámeček; zamítnuto =
+- **Badge kalibrace:** 11px 650 šedá; přijato/použito = modrý nádech + modrý rámeček; varování = rumělkový rámeček; zamítnuto =
   přeškrtnutí.
 
 ### Cards / Containers
 - **Položka vydání:** není karta – blok mezi linkami, titulek serif, záložka „Uložit na později“ vpravo nahoře.
-- **Autentizační karta:** bílý list, rámeček linka, horní pruh 3px zelený, 220–340px, kód monospace 22px. Kartou jsou jen
-  čerstvé zprávy (do 15 min, se stářím „před N min“ zeleně); starší z posledních 24 h jsou sbalené do jednoho řádku.
+- **Autentizační karta:** bílý list, rámeček linka, horní pruh 3px modrý, 220–340px, kód monospace 22px. Kartou jsou jen
+  čerstvé zprávy (do 15 min, se stářím „před N min“ modře); starší z posledních 24 h jsou sbalené do jednoho řádku.
 - **Pruh stavu (`.live`), dva režimy:** ve zdravém stavu (všechny schránky v pořádku, nic neběží, rozpočet v cíli, žádná
   chyba) **tichý řádek** (`.live.quiet`): bez plochy a pruhu, jen linka dole – počet nezpracovaných, další vydání, rozbalení
-  „N schránek v pořádku“ (schránky a rozpočet) a tlačítka. Jakmile je co hlásit nebo něco běží, **plný pruh**: šalvěj,
-  levý pruh zelený (rezavý při problému), tečky schránek, fáze buildu jako segmenty 14 × 4px, vpravo „Synchronizovat
-  teď“ a „Vydat teď“. Metadata na šalvěji jsou o stupeň tmavší než `--muted` (AA).
+  „N schránek v pořádku“ (schránky a rozpočet) a tlačítka. Jakmile je co hlásit nebo něco běží, **plný pruh**: modrý nádech,
+  levý pruh modrý (rumělkový při problému), tečky schránek, fáze buildu jako segmenty 14 × 4px, vpravo „Synchronizovat
+  teď“ a „Vydat teď“. Metadata na modrý nádechi jsou o stupeň tmavší než `--muted` (AA).
 - **Vyřízeno v relaci:** na místě položky zůstane řádek (`role="status"`) „Vyřízeno: titulek · e-maily archivované
   v Gmailu“ s „Vrátit“ a fokus přejde sem. Jiné potvrzení (toast) není. Částečný výsledek se ukazuje pod titulkem položky
   a fokus přejde na „Dokončit archivaci“. Na mobilu má tichý řádek pruhu stavu tlačítka „Synchronizovat teď“ a „Vydat
   teď“ v rozbalení.
-- **Upozornění (`.notice`):** bílý list, rámeček linka, levý pruh rezavý (info = zelený).
-- **Karta návrhu kalibrace:** bílý list, levý pruh linka → zelený po přijetí; rozhodnuté karty na papíru.
+- **Upozornění (`.notice`):** bílý list, rámeček linka, levý pruh rumělkový (info = modrý).
+- **Karta návrhu kalibrace:** bílý list, levý pruh linka → modrý po přijetí; rozhodnuté karty na zapuštěné šedé.
 - **Vyřízené:** položka s opacity .62; sekce „Vyřízeno (N)“ jako ztlumený seznam titulků s rozbalením.
 
 ### Inputs / Fields
 - **Style:** bílý list, rámeček šedá linka, 3–5px, padding 3–8px; textarea profilu/promptu v monospace 13px.
-- **Focus:** zelený outline 2px.
+- **Focus:** modrý outline 2px.
 
 ### Navigation
-- **Záložky:** text 600 šedá, aktivní inkoust s 2px zelenou linkou dole; řádek s 1px linkou, mezery 22px.
-- **Navigace vydání:** „← Starší“ / „Novější →“ jako link buttony, mezi nimi štítky vydání (aktuální = šalvěj + zelený
+- **Záložky:** text 600 šedá, aktivní inkoust s 2px modrou linkou dole; řádek s 1px linkou, mezery 22px.
+- **Navigace vydání:** „← Starší“ / „Novější →“ jako link buttony, mezi nimi štítky vydání (aktuální = modrý nádech + modrý
   rámeček, neúplné s ⚠).
-- **Nastavení:** jediný odkaz v mastheadu vpravo (zelený 650 13px).
+- **Nastavení:** jediný odkaz v mastheadu vpravo (modrý 650 13px).
 
 ### Source panel
-Vyjížděcí list zprava (bílý list, levá linka, stín panelu): hlavička zprávy, text v monospace na papíru, citované úseky
+Vyjížděcí list zprava (bílý list, levá linka, stín panelu): hlavička zprávy, text v monospace na zapuštěné šedé, citované úseky
 zvýrazňovačem. Stejný list hostí rešerši (otázky, odpovědi v Markdownu, zdroje, navazující otázky).
 
 ## Do's and Don'ts
@@ -292,7 +297,7 @@ zvýrazňovačem. Stejný list hostí rešerši (otázky, odpovědi v Markdownu,
 - **Do** oddělovat obsah linkami (2px / 1px inkoust, 1px šedá) a stav levým pruhem 3px.
 - **Do** psát titulky zpráv serifem Georgia, vše ovládací sans.
 - **Do** držet akce položek jako drobné rámečkové štítky 12px v řádku pod textem (The Quiet Tools Rule).
-- **Do** dát každému interaktivnímu prvku viditelný `:focus-visible` (2px zelená).
+- **Do** dát každému interaktivnímu prvku viditelný `:focus-visible` (2px modrá).
 - **Do** vracet fokus na prvek, který otevřel dialog nebo panel (`useReturnFocus` v `ui/`); nový překryv staví na `ui/` primitivech.
 - **Do** pojmenovat vrácení vždy „Vrátit“ (přívlastek jen tam, kde je nutný: „Vrátit znovu“); „Zrušit přijetí“ návrhu je
   jiná akce. Technická ID verzí čtenáři ukazovat jako datum, ID jen v `title`.
